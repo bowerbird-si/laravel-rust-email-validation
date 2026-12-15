@@ -52,18 +52,22 @@ core = true
 [[ability]]
 id = "validator.warnings"
 upstream = "EmailValidator::hasWarnings() / getWarnings()"
-status = "covered"
+status = "diverged"
+reason = "Each call computes fresh warnings rather than retaining warnings from an earlier validation on a reused strategy."
 tests = [
   "crates/laravel-rust-email-validation-core/tests/security.rs::validator_stateless_and_stateful_calls_keep_correct_diagnostics",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
 ]
 core = true
 
 [[ability]]
 id = "validator.error"
 upstream = "EmailValidator::getError() (InvalidEmail::reason(), code(), description())"
-status = "covered"
+status = "diverged"
+reason = "Each call computes a fresh error state rather than retaining an earlier error when a strategy is reused."
 tests = [
   "crates/laravel-rust-email-validation-core/tests/security.rs::validator_stateless_and_stateful_calls_keep_correct_diagnostics",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
 ]
 core = true
 
@@ -148,8 +152,10 @@ core = true
 [[ability]]
 id = "validation.no_rfc_warnings"
 upstream = "NoRFCWarningsValidation rejecting any RFC warning with RFCWarnings (997)"
-status = "covered"
+status = "diverged"
+reason = "Reusing a NoRfcWarningsValidation instance computes fresh errors and warnings on every call rather than retaining prior errors."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
   "conformance/cases/strict.json#strict-valid-local-64",
   "conformance/cases/strict.json#strict-reject-quoted-string",
 ]
@@ -162,8 +168,10 @@ core = true
 [[ability]]
 id = "validation.message_id"
 upstream = "MessageIDValidation (RFC 5322 msg-id left/right rules and CommentsInIDRight)"
-status = "covered"
+status = "diverged"
+reason = "Reusing a MessageIdValidation instance computes fresh errors and warnings on every call rather than retaining prior errors."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
   "conformance/cases/message_id.json#msgid-valid-specials-right",
   "conformance/cases/message_id.json#msgid-invalid-comment-left",
 ]
@@ -194,13 +202,15 @@ core = true
 id = "validation.dns.mx_and_fallback"
 upstream = "DNSCheckValidation MX, A, and AAAA lookup, IDN punycode conversion, and parent-domain walk"
 status = "diverged"
-reason = "Defaults to exact-host lookup, requires an @ separator, bounds elapsed time and query count, and requires an A, AAAA or usable MX record. DnsCheckOptions::php_compat() enables bare hosts and parent-first lookup."
+reason = "Defaults to exact-host lookup, requires an @ separator, bounds elapsed time and query count, requires an A, AAAA or usable MX record, and computes fresh errors and warnings on reuse. DnsCheckOptions::php_compat() enables bare hosts and parent-first lookup."
 tests = [
   "crates/laravel-rust-email-validation-core/tests/security.rs::dns_requires_separator_and_both_mailbox_parts_by_default",
   "crates/laravel-rust-email-validation-core/tests/security.rs::exact_host_dns_does_not_use_a_positive_parent_in_sync_or_async_checks",
   "crates/laravel-rust-email-validation-core/tests/security.rs::parent_walk_counts_each_query_group_against_one_budget",
   "crates/laravel-rust-email-validation-core/tests/security.rs::async_dns_deadline_interrupts_a_stalled_lookup",
   "crates/laravel-rust-email-validation-core/tests/security.rs::unrelated_dns_records_do_not_establish_a_mail_route",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::parent_first_skips_parsed_ip_suffixes_in_sync_and_async_paths",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
   "conformance/cases/dns.json#dns-valid-idn-punycode",
   "conformance/cases/dns.json#dns-valid-a-fallback",
 ]
@@ -257,8 +267,10 @@ core = true
 [[ability]]
 id = "validation.multiple.stop_on_error"
 upstream = "MultipleValidationWithAnd (STOP_ON_ERROR short-circuiting on first failure)"
-status = "covered"
+status = "diverged"
+reason = "Each call computes fresh errors and warnings when a composition is reused rather than retaining prior failures."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
   "conformance/cases/multiple.json#multi-stop-on-error-short-circuits",
 ]
 core = true

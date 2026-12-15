@@ -43,17 +43,19 @@ walk starting at the two-label suffix.
 
 The policy blocks reserved and local namespaces, including `home.arpa` and its descendants,
 after taking ASCII case, trailing root dots and UTS #46 variants into account. Use the override
-only with a trusted resolver and private namespace. Malformed names, parsed IP addresses and
-bracketed address literals are rejected before any lookup even with the override.
+only with a trusted resolver and private namespace. Malformed names, parsed IP addresses,
+bracketed address literals, and any parsed IP suffix generated during a `ParentFirst` walk are
+rejected before any lookup even with the override.
 
 An A, AAAA or usable MX record is required for success. Each resolver A+MX or AAAA call counts
 toward `max_queries` (default eight). Each DNS validation has a separate `overall_timeout`
 (default five seconds). With `dns-hickory` and a time-enabled Tokio runtime the deadline
-interrupts stalled async lookups. Sync and runtime-free paths check elapsed time before and
-after each call. Callers on those paths need a resolver with its own deadline to bound the
-duration of an in-progress call. Hickory also has a per-group timeout and uses absolute names
-without hosts-file or search-suffix expansion. Application rate limits still bound concurrent
-DNS work. Tests use offline resolvers.
+interrupts stalled async lookups; when called on a Tokio runtime without a timer driver or on
+sync and runtime-free paths, validation falls back cleanly without panicking and checks elapsed
+time before and after each call. Callers on those paths need a resolver with its own deadline to
+bound the duration of an in-progress call. Hickory also has a per-group timeout and uses absolute
+names without hosts-file or search-suffix expansion. Application rate limits still bound
+concurrent DNS work. Tests use offline resolvers.
 
 DNS results can be stale, forged by an untrusted resolver, or point to private IP addresses.
 Validation never connects to a mail server or an address record. Any application that connects

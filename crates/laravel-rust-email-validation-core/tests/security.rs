@@ -460,7 +460,7 @@ fn escaped_controls_are_rejected_by_native_filters_but_rfc_retains_warning_behav
 fn syntax_spoof_and_dns_treat_unicode_controls_and_alabels_differently() {
     let mut fake = FakeDnsResolver::default();
     fake.insert("example.com", DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
-    let unicode_host = "brаnd.com";
+    let unicode_host = "brаnd.example.com";
     let ascii_host =
         idna::domain_to_ascii(unicode_host).unwrap_or_else(|error| panic!("unexpected IDNA error: {error}"));
     fake.insert(&ascii_host, DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
@@ -513,19 +513,29 @@ fn reused_strategies_return_fresh_errors_and_warnings() {
         Ok(vec![DnsRecord::Mx(".".into())]),
     );
     fake.insert("example.com", DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
-    let strategies: [(Box<dyn EmailValidation>, &str); 5] = [
-        (Box::new(RfcValidation::default()), "user..member@example.com"),
+    let strategies: [(Box<dyn EmailValidation>, &str, bool); 7] = [
+        (
+            Box::new(RfcValidation::default()),
+            "user..member@example.com",
+            false,
+        ),
         (
             Box::new(NoRfcWarningsValidation::default()),
             "\"user\"@example.com",
+            true,
         ),
-        (Box::new(SpoofCheckValidation), "brаnd@example.com"),
-        (Box::new(DnsCheckValidation::new(fake)), "user@example.org"),
+        (
+            Box::new(laravel_rust_email_validation_core::MessageIdValidation::default()),
+            "user(comment)@example.com",
+            false,
+        ),
+        (Box::new(SpoofCheckValidation), "brаnd@example.com", false),
+        (Box::new(DnsCheckValidation::new(fake)), "user@example.org", true),
         (
             Box::new(
                 MultipleValidationWithAnd::try_new(
                     vec![
-                        Box::new(RfcValidation::default()) as Box<dyn EmailValidation>,
+                        Box::new(NoRfcWarningsValidation::default()) as Box<dyn EmailValidation>,
                         Box::new(SpoofCheckValidation),
                     ],
                     MultipleMode::AllowAllErrors,
@@ -533,15 +543,89 @@ fn reused_strategies_return_fresh_errors_and_warnings() {
                 .unwrap_or_else(|error| panic!("invalid strategies: {error}")),
             ),
             "\"brаnd\"@example.com",
+            true,
+        ),
+        (
+            Box::new(
+                MultipleValidationWithAnd::try_new(
+                    vec![
+                        Box::new(NoRfcWarningsValidation::default()) as Box<dyn EmailValidation>,
+                        Box::new(SpoofCheckValidation),
+                    ],
+                    MultipleMode::StopOnError,
+                )
+                .unwrap_or_else(|error| panic!("invalid strategies: {error}")),
+            ),
+            "\"brаnd\"@example.com",
+            true,
         ),
     ];
-    for (strategy, invalid) in strategies {
+    for (strategy, invalid, expect_warning) in strategies {
         let first = strategy.validate(invalid);
         assert!(!first.is_valid(), "{invalid}");
         assert!(first.error().is_some(), "{invalid}");
+        if expect_warning {
+            assert!(
+                first.has_warnings(),
+                "expected warning on first call for {invalid}"
+            );
+        }
         let reused = strategy.validate("user@example.com");
         assert!(reused.is_valid(), "{invalid}");
         assert!(reused.error().is_none(), "{invalid}");
         assert!(reused.warnings().is_empty(), "{invalid}");
+    }
+}
+
+#[test]
+fn parent_first_skips_parsed_ip_suffixes_in_sync_and_async_paths() {
+    let mut fake = FakeDnsResolver::default();
+    fake.insert("192.0.2.1", DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
+    let validation = DnsCheckValidation::with_options(fake.clone(), DnsCheckOptions::php_compat());
+
+    let sync_out = validation.validate("user@sub.192.0.2.1");
+    assert!(!sync_out.is_valid());
+    assert!(
+        fake.queries().iter().all(|q| q.host != "192.0.2.1"),
+        "sync ParentFirst must never query a parsed IP suffix: {:?}",
+        fake.queries()
+    );
+
+    let fake_async = FakeDnsResolver::default();
+    let validation_async =
+        DnsCheckValidation::with_options(fake_async.clone(), DnsCheckOptions::php_compat());
+    let async_out = futures_block_on(validation_async.validate_async("user@sub.192.0.2.1"));
+    assert!(!async_out.is_valid());
+    assert!(
+        fake_async.queries().iter().all(|q| q.host != "192.0.2.1"),
+        "async ParentFirst must never query a parsed IP suffix: {:?}",
+        fake_async.queries()
+    );
+}
+
+#[cfg(feature = "dns-hickory")]
+#[test]
+fn async_dns_does_not_panic_on_timer_disabled_tokio_runtime() {
+    let mut fake = FakeDnsResolver::default();
+    fake.insert("example.com", DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
+    let validation = DnsCheckValidation::new(fake.clone());
+
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .expect("timer-disabled runtime builds");
+    let outcome = rt.block_on(validation.validate_async("user@example.com"));
+    assert!(outcome.is_valid());
+    assert!(!fake.queries().is_empty());
+}
+
+fn futures_block_on<F: std::future::Future>(future: F) -> F::Output {
+    use std::task::{Context, Poll, Waker};
+    let mut cx = Context::from_waker(Waker::noop());
+    let mut pinned = Box::pin(future);
+    loop {
+        match pinned.as_mut().poll(&mut cx) {
+            Poll::Ready(out) => return out,
+            Poll::Pending => std::thread::yield_now(),
+        }
     }
 }

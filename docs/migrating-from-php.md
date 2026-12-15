@@ -82,12 +82,14 @@ The following abilities are marked `diverged` in [the parity matrix](../parity.t
 
 | Ability | Rust behavior |
 | --- | --- |
+| `validator.warnings` and `validator.error` | Every `EmailValidator` and strategy invocation computes fresh errors and warnings instead of retaining diagnostics from a prior failure when a strategy instance is reused. |
 | `parser.email_parts` | `EmailParser` limits input to 4,096 bytes and comment nesting to 64 levels by default. Change these budgets with `ParserLimits`. |
 | `parser.message_id_parts` | `MessageIdParser` applies the configurable 4,096-byte input limit. |
+| `validation.no_rfc_warnings` and `validation.message_id` | Reusing `NoRfcWarningsValidation` or `MessageIdValidation` computes fresh diagnostics on each call rather than retaining earlier failures. |
 | `validation.spoof_check` | Classification uses the tables identified by `SPOOF_UNICODE_VERSION`. PHP uses the installed ICU tables, so classification may differ by version. Each Rust call returns fresh diagnostics. |
-| `validation.dns.mx_and_fallback` | DNS requires a nonempty local part and host separated by `@` and checks only the exact host by default. It requires an A, AAAA, or usable MX record and limits each validation to five seconds and eight query groups by default. Use `DnsCheckOptions::php_compat()` to enable bare hosts and parent-first lookup. |
-| `validation.dns.reserved_and_local` | DNS checks case, trailing dots, and UTS #46 spellings of local and reserved names, including `home.arpa` and its descendants. Use `.allow_reserved_domains(true)` or `EMAIL_VALIDATION_ALLOW_RESERVED_DOMAINS=true` to opt into reserved namespaces. Parsed IP addresses and malformed names remain blocked. |
-| `validation.multiple.allow_all_errors` | Each invocation computes fresh errors and warnings even if a previous invocation failed. |
+| `validation.dns.mx_and_fallback` | DNS requires a nonempty local part and host separated by `@`, checks only the exact host by default, requires an A, AAAA, or usable MX record, limits each validation to five seconds and eight query groups by default, and returns fresh diagnostics on reuse. Use `DnsCheckOptions::php_compat()` to enable bare hosts and parent-first lookup. |
+| `validation.dns.reserved_and_local` | DNS checks case, trailing dots, and UTS #46 spellings of local and reserved names, including `home.arpa` and its descendants. Use `.allow_reserved_domains(true)` or `EMAIL_VALIDATION_ALLOW_RESERVED_DOMAINS=true` to opt into reserved namespaces. Parsed IP addresses (including IP suffixes during `ParentFirst`) and malformed names remain blocked. |
+| `validation.multiple.allow_all_errors` and `validation.multiple.stop_on_error` | Each invocation computes fresh errors and warnings even if a previous invocation failed. |
 | `laravel.rule.filter` and `laravel.rule.filter_unicode` | Both filters reject CR, LF, and NUL in quoted pairs. |
 | `laravel.rule.combined` | All non-DNS modes must pass before DNS runs, regardless of the supplied order. The adapter rejects NUL. `EmailRule::from_modes` returns `RuleParseError` on an unknown mode. |
 

@@ -377,14 +377,15 @@ impl<R: DnsResolver> EmailValidation for DnsCheckValidation<R> {
 impl<R: AsyncDnsResolver> AsyncEmailValidation for DnsCheckValidation<R> {
     fn validate_async<'a>(&'a self, email: &'a str) -> ValidationFuture<'a> {
         Box::pin(async move {
-            let check = self.check_async(email);
             #[cfg(feature = "dns-hickory")]
-            if tokio::runtime::Handle::try_current().is_ok() {
-                return tokio::time::timeout(self.options.overall_timeout, check)
+            if tokio::runtime::Handle::try_current().is_ok()
+                && std::panic::catch_unwind(|| tokio::time::sleep(Duration::ZERO)).is_ok()
+            {
+                return tokio::time::timeout(self.options.overall_timeout, self.check_async(email))
                     .await
                     .unwrap_or_else(|_| exhausted());
             }
-            check.await
+            self.check_async(email).await
         })
     }
 }
@@ -538,6 +539,7 @@ fn suffixes(host: &str, strategy: DnsLookupStrategy) -> impl Iterator<Item = &st
         .flatten()
         .map(|(dot, _)| &host[dot + 1..])
         .chain(std::iter::once(host))
+        .filter(|candidate| candidate.parse::<IpAddr>().is_err())
 }
 
 #[derive(Default)]
