@@ -1,0 +1,555 @@
+{
+  "group": "rfc",
+  "cases": [
+    {
+      "id": "rfc-valid-simple",
+      "fn": "rfc",
+      "email": "alice@example.com"
+    },
+    {
+      "id": "rfc-valid-subdomain",
+      "fn": "rfc",
+      "email": "alice@mail.example.org"
+    },
+    {
+      "id": "rfc-valid-dots-and-digits",
+      "fn": "rfc",
+      "email": "alice.123@example.com"
+    },
+    {
+      "id": "rfc-valid-plus-tag",
+      "fn": "rfc",
+      "email": "alice+tag@example.com"
+    },
+    {
+      "id": "rfc-valid-atext-specials",
+      "fn": "rfc",
+      "email": "!#$%&'*+-/=?^_`{|}~@example.com"
+    },
+    {
+      "id": "rfc-valid-hyphen-domain",
+      "fn": "rfc",
+      "email": "alice@sub-domain.example.com"
+    },
+    {
+      "id": "rfc-valid-single-label-tld-warning",
+      "fn": "rfc",
+      "email": "alice@localhost"
+    },
+    {
+      "id": "rfc-valid-numeric-domain",
+      "fn": "rfc",
+      "email": "alice@192.0.2.1"
+    },
+    {
+      "id": "rfc-valid-utf8-latin",
+      "fn": "rfc",
+      "email": "müller@möller.example"
+    },
+    {
+      "id": "rfc-valid-utf8-cyrillic",
+      "fn": "rfc",
+      "email": "инфо@письмо.испытание"
+    },
+    {
+      "id": "rfc-valid-utf8-cjk",
+      "fn": "rfc",
+      "email": "user@例え.テスト"
+    },
+    {
+      "id": "rfc-valid-utf8-circumflex",
+      "fn": "rfc",
+      "email": "â@example.org"
+    },
+    {
+      "id": "rfc-valid-escaped-space-local",
+      "fn": "rfc",
+      "email": "user\\ name@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-simple",
+      "fn": "rfc",
+      "email": "\"username\"@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-comma",
+      "fn": "rfc",
+      "email": "\"user,name\"@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-space",
+      "fn": "rfc",
+      "email": "\"user name\"@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-at",
+      "fn": "rfc",
+      "email": "\"user@name\"@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-escaped-quote",
+      "fn": "rfc",
+      "email": "\"user\\\"name\"@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-escaped-char",
+      "fn": "rfc",
+      "email": "\"\\a\"@example.org"
+    },
+    {
+      "id": "rfc-valid-quoted-escaped-space",
+      "fn": "rfc",
+      "email": "\"test\\ test\"@example.org"
+    },
+    {
+      "id": "rfc-valid-quoted-empty",
+      "fn": "rfc",
+      "email": "\"\"@example.org"
+    },
+    {
+      "id": "rfc-valid-quoted-only-escaped-quote",
+      "fn": "rfc",
+      "email": "\"\\\"\"@example.org"
+    },
+    {
+      "id": "rfc-valid-quoted-escaped-backslash-mid",
+      "fn": "rfc",
+      "email": "\"user\\\\name\"@example.com"
+    },
+    {
+      "id": "rfc-invalid-quoted-trailing-backslash",
+      "fn": "rfc",
+      "email": "\"user\\\\\"@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-double-dots",
+      "fn": "rfc",
+      "email": "\"user..name\"@example.com"
+    },
+    {
+      "id": "rfc-valid-quoted-fws-crlf",
+      "fn": "rfc",
+      "email": "\"user\r\n name\"@example.com"
+    },
+    {
+      "id": "rfc-valid-comment-local-end",
+      "fn": "rfc",
+      "email": "alice(comment)@example.com"
+    },
+    {
+      "id": "rfc-valid-comment-local-nested",
+      "fn": "rfc",
+      "email": "alice((nested))@example.com"
+    },
+    {
+      "id": "rfc-valid-comment-local-escaped-space",
+      "fn": "rfc",
+      "email": "alice(a\\ b)@example.com"
+    },
+    {
+      "id": "rfc-valid-comment-domain-after-at",
+      "fn": "rfc",
+      "email": "alice@(comment).example.com"
+    },
+    {
+      "id": "rfc-valid-comment-domain-mid",
+      "fn": "rfc",
+      "email": "alice@sub(comment).example.com"
+    },
+    {
+      "id": "rfc-valid-fws-before-at",
+      "fn": "rfc",
+      "email": "alice @example.com"
+    },
+    {
+      "id": "rfc-invalid-fws-after-at",
+      "fn": "rfc",
+      "email": "alice@ example.com"
+    },
+    {
+      "id": "rfc-valid-fws-crlf-sp-before-at",
+      "fn": "rfc",
+      "email": "alice\r\n @example.com"
+    },
+    {
+      "id": "rfc-invalid-fws-crlf-htab-after-at",
+      "fn": "rfc",
+      "email": "alice@\r\n\texample.com"
+    },
+    {
+      "id": "rfc-valid-ipv4-literal",
+      "fn": "rfc",
+      "email": "alice@[192.0.2.1]"
+    },
+    {
+      "id": "rfc-valid-ipv6-literal-full",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:0db8:0000:0000:0000:0000:0000:0001]"
+    },
+    {
+      "id": "rfc-valid-ipv6-literal-compressed",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:db8:1ff::a0b:dbd0]"
+    },
+    {
+      "id": "rfc-valid-ipv6-literal-start-double-colon",
+      "fn": "rfc",
+      "email": "alice@[IPv6:::1]"
+    },
+    {
+      "id": "rfc-valid-ipv6-literal-ipv4-mapped",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:db8::192.0.2.1]"
+    },
+    {
+      "id": "rfc-valid-ipv6-bad-char-warning",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:db8::gggg]"
+    },
+    {
+      "id": "rfc-valid-ipv6-double-colon-twice-warning",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001::db8::1]"
+    },
+    {
+      "id": "rfc-valid-ipv6-group-count-warning",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:db8:1]"
+    },
+    {
+      "id": "rfc-valid-ipv6-deprecated-warning",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:db8:1:2:3::4:5]"
+    },
+    {
+      "id": "rfc-valid-ipv6-max-groups-warning",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:db8:1:2:3:4::5:6]"
+    },
+    {
+      "id": "rfc-valid-ipv6-colon-end-warning",
+      "fn": "rfc",
+      "email": "alice@[IPv6:2001:db8:1:2:3:4:5:]"
+    },
+    {
+      "id": "rfc-valid-ipv6-colon-start-warning",
+      "fn": "rfc",
+      "email": "alice@[:2001:db8::1]"
+    },
+    {
+      "id": "rfc-valid-domain-literal-generic",
+      "fn": "rfc",
+      "email": "alice@[example]"
+    },
+    {
+      "id": "rfc-valid-domain-literal-fws",
+      "fn": "rfc",
+      "email": "alice@[ 192.0.2.1]"
+    },
+    {
+      "id": "rfc-valid-domain-literal-obsolete-lf",
+      "fn": "rfc",
+      "email": "alice@[\n192.0.2.1]"
+    },
+    {
+      "id": "rfc-valid-local-64",
+      "fn": "rfc",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "rfc-warn-local-65",
+      "fn": "rfc",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "rfc-valid-label-63",
+      "fn": "rfc",
+      "email": "alice@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
+    },
+    {
+      "id": "rfc-invalid-second-label-63-quirk",
+      "fn": "rfc",
+      "email": "alice@sub.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+    },
+    {
+      "id": "rfc-invalid-label-64",
+      "fn": "rfc",
+      "email": "alice@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
+    },
+    {
+      "id": "rfc-invalid-idn-label-too-long",
+      "fn": "rfc",
+      "email": "alice@üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü.example.com"
+    },
+    {
+      "id": "rfc-valid-domain-253-warn-email-long",
+      "fn": "rfc",
+      "email": "a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eeeee.com"
+    },
+    {
+      "id": "rfc-invalid-domain-254",
+      "fn": "rfc",
+      "email": "a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eeeeee.com"
+    },
+    {
+      "id": "rfc-valid-email-254",
+      "fn": "rfc",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ee.com"
+    },
+    {
+      "id": "rfc-warn-email-255",
+      "fn": "rfc",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eee.com"
+    },
+    {
+      "id": "rfc-invalid-empty",
+      "fn": "rfc",
+      "email": ""
+    },
+    {
+      "id": "rfc-invalid-no-at",
+      "fn": "rfc",
+      "email": "plainaddress"
+    },
+    {
+      "id": "rfc-invalid-no-local",
+      "fn": "rfc",
+      "email": "@example.com"
+    },
+    {
+      "id": "rfc-invalid-dot-at-start-local",
+      "fn": "rfc",
+      "email": ".alice@example.com"
+    },
+    {
+      "id": "rfc-invalid-dot-at-end-local",
+      "fn": "rfc",
+      "email": "alice.@example.com"
+    },
+    {
+      "id": "rfc-invalid-consecutive-dot-local",
+      "fn": "rfc",
+      "email": "alice..bob@example.com"
+    },
+    {
+      "id": "rfc-invalid-comma-local",
+      "fn": "rfc",
+      "email": "alice,bob@example.com"
+    },
+    {
+      "id": "rfc-invalid-angle-bracket-local",
+      "fn": "rfc",
+      "email": "alice<bob>@example.com"
+    },
+    {
+      "id": "rfc-invalid-unclosed-quote",
+      "fn": "rfc",
+      "email": "\"alice@example.com"
+    },
+    {
+      "id": "rfc-invalid-mid-quote",
+      "fn": "rfc",
+      "email": "a\"b\"c@example.com"
+    },
+    {
+      "id": "rfc-invalid-quote-not-followed-by-at",
+      "fn": "rfc",
+      "email": "\"alice\"bob@example.com"
+    },
+    {
+      "id": "rfc-invalid-quote-unescaped-lf",
+      "fn": "rfc",
+      "email": "\"alice\nbob\"@example.com"
+    },
+    {
+      "id": "rfc-invalid-quote-unescaped-cr",
+      "fn": "rfc",
+      "email": "\"alice\rbob\"@example.com"
+    },
+    {
+      "id": "rfc-invalid-quote-unescaped-htab",
+      "fn": "rfc",
+      "email": "\"alice\tbob\"@example.com"
+    },
+    {
+      "id": "rfc-invalid-escape-atom-local",
+      "fn": "rfc",
+      "email": "alice\\bob@example.com"
+    },
+    {
+      "id": "rfc-invalid-unclosed-comment-local",
+      "fn": "rfc",
+      "email": "alice(comment@example.com"
+    },
+    {
+      "id": "rfc-invalid-unclosed-nested-comment",
+      "fn": "rfc",
+      "email": "alice((comment)@example.com"
+    },
+    {
+      "id": "rfc-invalid-unopened-comment-local",
+      "fn": "rfc",
+      "email": "alice)@example.com"
+    },
+    {
+      "id": "rfc-invalid-comment-not-followed-by-at",
+      "fn": "rfc",
+      "email": "(comment)alice@example.com"
+    },
+    {
+      "id": "rfc-invalid-atext-after-cfws-local",
+      "fn": "rfc",
+      "email": "alice bob@example.com"
+    },
+    {
+      "id": "rfc-invalid-cr-no-lf-local",
+      "fn": "rfc",
+      "email": "alice\rbob@example.com"
+    },
+    {
+      "id": "rfc-invalid-crlf-x2-local",
+      "fn": "rfc",
+      "email": "alice\r\n\r\n@example.com"
+    },
+    {
+      "id": "rfc-invalid-bare-lf-local",
+      "fn": "rfc",
+      "email": "alice\n@example.com"
+    },
+    {
+      "id": "rfc-invalid-zwsp-token",
+      "fn": "rfc",
+      "email": "alice​@example.com"
+    },
+    {
+      "id": "rfc-invalid-bidi-rlo-token",
+      "fn": "rfc",
+      "email": "alice‮@example.com"
+    },
+    {
+      "id": "rfc-invalid-emoji-symbol",
+      "fn": "rfc",
+      "email": "alice😀@example.com"
+    },
+    {
+      "id": "rfc-invalid-no-domain",
+      "fn": "rfc",
+      "email": "alice@"
+    },
+    {
+      "id": "rfc-invalid-space-only-domain",
+      "fn": "rfc",
+      "email": "alice@ "
+    },
+    {
+      "id": "rfc-invalid-consecutive-at",
+      "fn": "rfc",
+      "email": "alice@@example.com"
+    },
+    {
+      "id": "rfc-invalid-dot-at-start-domain",
+      "fn": "rfc",
+      "email": "alice@.example.com"
+    },
+    {
+      "id": "rfc-invalid-dot-at-end-domain",
+      "fn": "rfc",
+      "email": "alice@example.com."
+    },
+    {
+      "id": "rfc-invalid-consecutive-dot-domain",
+      "fn": "rfc",
+      "email": "alice@example..com"
+    },
+    {
+      "id": "rfc-invalid-hyphen-after-at",
+      "fn": "rfc",
+      "email": "alice@-example.com"
+    },
+    {
+      "id": "rfc-invalid-hyphen-before-dot",
+      "fn": "rfc",
+      "email": "alice@example-.com"
+    },
+    {
+      "id": "rfc-invalid-hyphen-at-end",
+      "fn": "rfc",
+      "email": "alice@example.com-"
+    },
+    {
+      "id": "rfc-invalid-slash-in-domain",
+      "fn": "rfc",
+      "email": "alice@exam/ple.com"
+    },
+    {
+      "id": "rfc-invalid-backslash-in-domain",
+      "fn": "rfc",
+      "email": "alice@exam\\ple.com"
+    },
+    {
+      "id": "rfc-invalid-comma-in-domain",
+      "fn": "rfc",
+      "email": "alice@example,com"
+    },
+    {
+      "id": "rfc-invalid-trailing-space-domain",
+      "fn": "rfc",
+      "email": "alice@example.com "
+    },
+    {
+      "id": "rfc-invalid-atext-after-cfws-domain",
+      "fn": "rfc",
+      "email": "alice@example .com"
+    },
+    {
+      "id": "rfc-invalid-unclosed-domain-comment",
+      "fn": "rfc",
+      "email": "alice@example(comment.com"
+    },
+    {
+      "id": "rfc-invalid-unopened-domain-comment",
+      "fn": "rfc",
+      "email": "alice@example).com"
+    },
+    {
+      "id": "rfc-invalid-domain-comment-no-dot",
+      "fn": "rfc",
+      "email": "alice@example.com(comment)"
+    },
+    {
+      "id": "rfc-invalid-domain-literal-unclosed",
+      "fn": "rfc",
+      "email": "alice@[192.0.2.1"
+    },
+    {
+      "id": "rfc-invalid-domain-literal-nested-bracket",
+      "fn": "rfc",
+      "email": "alice@[[192.0.2.1]]"
+    },
+    {
+      "id": "rfc-invalid-domain-literal-nul",
+      "fn": "rfc",
+      "email": "alice@[\u0000]"
+    },
+    {
+      "id": "rfc-invalid-domain-literal-cr",
+      "fn": "rfc",
+      "email": "alice@[\r192.0.2.1]"
+    },
+    {
+      "id": "rfc-invalid-domain-literal-backslash",
+      "fn": "rfc",
+      "email": "alice@[192.0.2.\\1]"
+    },
+    {
+      "id": "rfc-invalid-domain-literal-trailing-data",
+      "fn": "rfc",
+      "email": "alice@[192.0.2.1]extra"
+    },
+    {
+      "id": "rfc-domain-literal-after-label",
+      "fn": "rfc",
+      "email": "alice@sub[192.0.2.1]"
+    }
+  ]
+}

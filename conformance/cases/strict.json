@@ -1,0 +1,90 @@
+{
+  "group": "strict",
+  "cases": [
+    {
+      "id": "strict-valid-simple",
+      "fn": "strict",
+      "email": "alice@example.com"
+    },
+    {
+      "id": "strict-valid-plus-subdomain",
+      "fn": "strict",
+      "email": "alice+tag@mail.example.org"
+    },
+    {
+      "id": "strict-valid-utf8",
+      "fn": "strict",
+      "email": "müller@möller.example"
+    },
+    {
+      "id": "strict-valid-local-64",
+      "fn": "strict",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "strict-valid-email-254",
+      "fn": "strict",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ee.com"
+    },
+    {
+      "id": "strict-reject-tld-warning",
+      "fn": "strict",
+      "email": "alice@localhost"
+    },
+    {
+      "id": "strict-reject-quoted-string",
+      "fn": "strict",
+      "email": "\"alice\"@example.com"
+    },
+    {
+      "id": "strict-reject-comment-local",
+      "fn": "strict",
+      "email": "alice(comment)@example.com"
+    },
+    {
+      "id": "strict-reject-comment-domain",
+      "fn": "strict",
+      "email": "alice@sub(comment).example.com"
+    },
+    {
+      "id": "strict-reject-cfws-near-at",
+      "fn": "strict",
+      "email": "alice @example.com"
+    },
+    {
+      "id": "strict-reject-ipv4-literal",
+      "fn": "strict",
+      "email": "alice@[192.0.2.1]"
+    },
+    {
+      "id": "strict-reject-ipv6-literal",
+      "fn": "strict",
+      "email": "alice@[IPv6:2001:db8::1]"
+    },
+    {
+      "id": "strict-reject-local-too-long",
+      "fn": "strict",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "strict-reject-email-too-long",
+      "fn": "strict",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eee.com"
+    },
+    {
+      "id": "strict-invalid-syntax-no-at",
+      "fn": "strict",
+      "email": "plainaddress"
+    },
+    {
+      "id": "strict-invalid-syntax-dot-start",
+      "fn": "strict",
+      "email": ".alice@example.com"
+    },
+    {
+      "id": "strict-invalid-syntax-label-too-long",
+      "fn": "strict",
+      "email": "alice@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
+    }
+  ]
+}

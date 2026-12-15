@@ -1,0 +1,95 @@
+{
+  "group": "message_id",
+  "cases": [
+    {
+      "id": "msgid-valid-simple",
+      "fn": "message_id",
+      "email": "msg-123@example.com"
+    },
+    {
+      "id": "msgid-valid-specials-right",
+      "fn": "message_id",
+      "email": "a@b.c+&%$.d"
+    },
+    {
+      "id": "msgid-valid-specials-left",
+      "fn": "message_id",
+      "email": "a.b+&%$.c@d"
+    },
+    {
+      "id": "msgid-valid-utf8-right",
+      "fn": "message_id",
+      "email": "a@ä"
+    },
+    {
+      "id": "msgid-valid-quoted-left",
+      "fn": "message_id",
+      "email": "\"quoted\"@example.com"
+    },
+    {
+      "id": "msgid-valid-ipv4-literal",
+      "fn": "message_id",
+      "email": "id@[192.0.2.1]"
+    },
+    {
+      "id": "msgid-warn-too-long",
+      "fn": "message_id",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eee.com"
+    },
+    {
+      "id": "msgid-invalid-comment-left",
+      "fn": "message_id",
+      "email": "a(comment)@example.com"
+    },
+    {
+      "id": "msgid-invalid-comment-start-left",
+      "fn": "message_id",
+      "email": "(comment)a@example.com"
+    },
+    {
+      "id": "msgid-invalid-dquote-right",
+      "fn": "message_id",
+      "email": "a@b\"c.example"
+    },
+    {
+      "id": "msgid-invalid-squote-right",
+      "fn": "message_id",
+      "email": "a@b'c.example"
+    },
+    {
+      "id": "msgid-invalid-backtick-right",
+      "fn": "message_id",
+      "email": "a@b`c.example"
+    },
+    {
+      "id": "msgid-invalid-semicolon-right",
+      "fn": "message_id",
+      "email": "a@b;c.example"
+    },
+    {
+      "id": "msgid-invalid-gt-right",
+      "fn": "message_id",
+      "email": "a@b>c.example"
+    },
+    {
+      "id": "msgid-invalid-lt-right",
+      "fn": "message_id",
+      "email": "a@b<c.example"
+    },
+    {
+      "id": "msgid-invalid-no-at",
+      "fn": "message_id",
+      "email": "not-a-message-id"
+    },
+    {
+      "id": "msgid-invalid-no-domain",
+      "fn": "message_id",
+      "email": "id@"
+    },
+    {
+      "id": "msgid-invalid-consecutive-dots",
+      "fn": "message_id",
+      "email": "a..b@example.com"
+    }
+  ]
+}

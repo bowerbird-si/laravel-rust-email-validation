@@ -1,0 +1,674 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "unicode": "16.0",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "egulias/email-validator": "4.0.5",
+            "illuminate/collections": "v13.46.0",
+            "illuminate/conditionable": "v13.46.0",
+            "illuminate/container": "v13.46.0",
+            "illuminate/contracts": "v13.46.0",
+            "illuminate/filesystem": "v13.46.0",
+            "illuminate/macroable": "v13.46.0",
+            "illuminate/reflection": "v13.46.0",
+            "illuminate/support": "v13.46.0",
+            "illuminate/translation": "v13.46.0",
+            "illuminate/validation": "v13.46.0",
+            "nesbot/carbon": "3.15.2",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/simple-cache": "3.0.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.1",
+            "symfony/http-foundation": "v8.2.1",
+            "symfony/mime": "v8.2.1",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.1",
+            "symfony/translation-contracts": "v3.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "dns",
+    "cases": [
+        {
+            "id": "dns-valid-mx",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-valid-a-fallback",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "queries": [
+                    {
+                        "host": "example.org",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.org",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-valid-aaaa-fallback",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "queries": [
+                    {
+                        "host": "example.net",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.net",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-valid-mx-when-aaaa-errors",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-valid-parent-domain-walk",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-valid-subdomain-when-parent-empty",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDNSRecord",
+                        "code": 5,
+                        "description": "No MX or A DNS record was found for this email"
+                    },
+                    "code": 5,
+                    "description": "No MX or A DNS record was found for this email in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.org",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.org",
+                        "type": "AAAA"
+                    },
+                    {
+                        "host": "mail.example.org",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "mail.example.org",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-valid-idn-punycode",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDNSRecord",
+                        "code": 5,
+                        "description": "No MX or A DNS record was found for this email"
+                    },
+                    "code": 5,
+                    "description": "No MX or A DNS record was found for this email in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    },
+                    {
+                        "host": "xn--mller-kva.example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "xn--mller-kva.example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-valid-trailing-dot",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-invalid-null-mx-dot",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "NoDNSMXRecord",
+                        "code": 6,
+                        "rfc_number": 5321,
+                        "message": "No MX DSN record was found for this email"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DomainAcceptsNoMail",
+                        "code": 154,
+                        "description": "Domain accepts no mail (Null MX, RFC7505)"
+                    },
+                    "code": 154,
+                    "description": "Domain accepts no mail (Null MX, RFC7505) in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-invalid-null-mx-empty",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "NoDNSMXRecord",
+                        "code": 6,
+                        "rfc_number": 5321,
+                        "message": "No MX DSN record was found for this email"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DomainAcceptsNoMail",
+                        "code": 154,
+                        "description": "Domain accepts no mail (Null MX, RFC7505)"
+                    },
+                    "code": 154,
+                    "description": "Domain accepts no mail (Null MX, RFC7505) in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-invalid-valid-mx-then-null-mx",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DomainAcceptsNoMail",
+                        "code": 154,
+                        "description": "Domain accepts no mail (Null MX, RFC7505)"
+                    },
+                    "code": 154,
+                    "description": "Domain accepts no mail (Null MX, RFC7505) in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-invalid-no-records",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDNSRecord",
+                        "code": 5,
+                        "description": "No MX or A DNS record was found for this email"
+                    },
+                    "code": 5,
+                    "description": "No MX or A DNS record was found for this email in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    },
+                    {
+                        "host": "missing.example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "missing.example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-invalid-missing-type-key",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "NoDNSMXRecord",
+                        "code": 6,
+                        "rfc_number": 5321,
+                        "message": "No MX DSN record was found for this email"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDNSRecord",
+                        "code": 5,
+                        "description": "No MX or A DNS record was found for this email"
+                    },
+                    "code": 5,
+                    "description": "No MX or A DNS record was found for this email in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    },
+                    {
+                        "host": "example.com",
+                        "type": "AAAA"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-invalid-lookup-error",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnableToGetDNSRecord",
+                        "code": 3,
+                        "description": "Unable to get DNS records for the host"
+                    },
+                    "code": 3,
+                    "description": "Unable to get DNS records for the host in char "
+                },
+                "queries": [
+                    {
+                        "host": "example.com",
+                        "type": "A+MX"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "dns-invalid-local-single-label",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char localhost"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-no-at-single-label",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char localhost"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-test",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char sub.test"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-example",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char sub.example"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-invalid",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char sub.invalid"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-localhost-tld",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char sub.localhost"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char printer.local"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-intranet",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char mail.intranet"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-internal",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char mail.internal"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-private",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char mail.private"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-corp",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char mail.corp"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-home",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char mail.home"
+                },
+                "queries": []
+            }
+        },
+        {
+            "id": "dns-invalid-reserved-lan",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LocalOrReservedDomain",
+                        "code": 153,
+                        "description": "Local, mDNS or reserved domain (RFC2606, RFC6762)"
+                    },
+                    "code": 153,
+                    "description": "Local, mDNS or reserved domain (RFC2606, RFC6762) in char mail.lan"
+                },
+                "queries": []
+            }
+        }
+    ]
+}

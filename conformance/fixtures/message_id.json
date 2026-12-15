@@ -1,0 +1,386 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "unicode": "16.0",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "egulias/email-validator": "4.0.5",
+            "illuminate/collections": "v13.46.0",
+            "illuminate/conditionable": "v13.46.0",
+            "illuminate/container": "v13.46.0",
+            "illuminate/contracts": "v13.46.0",
+            "illuminate/filesystem": "v13.46.0",
+            "illuminate/macroable": "v13.46.0",
+            "illuminate/reflection": "v13.46.0",
+            "illuminate/support": "v13.46.0",
+            "illuminate/translation": "v13.46.0",
+            "illuminate/validation": "v13.46.0",
+            "nesbot/carbon": "3.15.2",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/simple-cache": "3.0.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.1",
+            "symfony/http-foundation": "v8.2.1",
+            "symfony/mime": "v8.2.1",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.1",
+            "symfony/translation-contracts": "v3.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "message_id",
+    "cases": [
+        {
+            "id": "msgid-valid-simple",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "left_part": "msg-123",
+                "right_part": "example.com"
+            }
+        },
+        {
+            "id": "msgid-valid-specials-right",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "left_part": "a",
+                "right_part": "b.c+&%$.d"
+            }
+        },
+        {
+            "id": "msgid-valid-specials-left",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    }
+                ],
+                "error": null,
+                "left_part": "a.b+&%$.c",
+                "right_part": "d"
+            }
+        },
+        {
+            "id": "msgid-valid-utf8-right",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    }
+                ],
+                "error": null,
+                "left_part": "a",
+                "right_part": "ä"
+            }
+        },
+        {
+            "id": "msgid-valid-quoted-left",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "left_part": "\"quoted\"",
+                "right_part": "example.com"
+            }
+        },
+        {
+            "id": "msgid-valid-ipv4-literal",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    }
+                ],
+                "error": null,
+                "left_part": "id",
+                "right_part": "[192.0.2.1]"
+            }
+        },
+        {
+            "id": "msgid-warn-too-long",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "EmailTooLong",
+                        "code": 66,
+                        "rfc_number": 0,
+                        "message": "Email is too long, exceeds 254"
+                    }
+                ],
+                "error": null,
+                "left_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "right_part": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eee.com"
+            }
+        },
+        {
+            "id": "msgid-invalid-comment-left",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "CommentsInIDRight",
+                        "code": 400,
+                        "description": "Comments are not allowed in IDRight for message-id"
+                    },
+                    "code": 400,
+                    "description": "Comments are not allowed in IDRight for message-id in char ("
+                },
+                "left_part": "",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-comment-start-left",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "CommentsInIDRight",
+                        "code": 400,
+                        "description": "Comments are not allowed in IDRight for message-id"
+                    },
+                    "code": 400,
+                    "description": "Comments are not allowed in IDRight for message-id in char ("
+                },
+                "left_part": "",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-dquote-right",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: \""
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: \" in char \""
+                },
+                "left_part": "a",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-squote-right",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: '"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: ' in char '"
+                },
+                "left_part": "a",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-backtick-right",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: `"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: ` in char `"
+                },
+                "left_part": "a",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-semicolon-right",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: ;"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: ; in char ;"
+                },
+                "left_part": "a",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-gt-right",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: >"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: > in char >"
+                },
+                "left_part": "a",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-lt-right",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: <"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: < in char <"
+                },
+                "left_part": "a",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-no-at",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDomainPart",
+                        "code": 131,
+                        "description": "No domain part found"
+                    },
+                    "code": 131,
+                    "description": "No domain part found in char "
+                },
+                "left_part": "not-a-message-id",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-no-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDomainPart",
+                        "code": 131,
+                        "description": "No domain part found"
+                    },
+                    "code": 131,
+                    "description": "No domain part found in char "
+                },
+                "left_part": "id",
+                "right_part": ""
+            }
+        },
+        {
+            "id": "msgid-invalid-consecutive-dots",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ConsecutiveDot",
+                        "code": 132,
+                        "description": "Concecutive DOT found"
+                    },
+                    "code": 132,
+                    "description": "Concecutive DOT found in char ."
+                },
+                "left_part": "",
+                "right_part": ""
+            }
+        }
+    ]
+}

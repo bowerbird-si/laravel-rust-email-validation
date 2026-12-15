@@ -1,0 +1,2369 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "unicode": "16.0",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "egulias/email-validator": "4.0.5",
+            "illuminate/collections": "v13.46.0",
+            "illuminate/conditionable": "v13.46.0",
+            "illuminate/container": "v13.46.0",
+            "illuminate/contracts": "v13.46.0",
+            "illuminate/filesystem": "v13.46.0",
+            "illuminate/macroable": "v13.46.0",
+            "illuminate/reflection": "v13.46.0",
+            "illuminate/support": "v13.46.0",
+            "illuminate/translation": "v13.46.0",
+            "illuminate/validation": "v13.46.0",
+            "nesbot/carbon": "3.15.2",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/simple-cache": "3.0.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.1",
+            "symfony/http-foundation": "v8.2.1",
+            "symfony/mime": "v8.2.1",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.1",
+            "symfony/translation-contracts": "v3.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "rfc",
+    "cases": [
+        {
+            "id": "rfc-valid-simple",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-subdomain",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "mail.example.org"
+            }
+        },
+        {
+            "id": "rfc-valid-dots-and-digits",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "alice.123",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-plus-tag",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "alice+tag",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-atext-specials",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "!#$%&'*+-/=?^_`{|}~",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-hyphen-domain",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "sub-domain.example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-single-label-tld-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "localhost"
+            }
+        },
+        {
+            "id": "rfc-valid-numeric-domain",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "192.0.2.1"
+            }
+        },
+        {
+            "id": "rfc-valid-utf8-latin",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "müller",
+                "domain_part": "möller.example"
+            }
+        },
+        {
+            "id": "rfc-valid-utf8-cyrillic",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "инфо",
+                "domain_part": "письмо.испытание"
+            }
+        },
+        {
+            "id": "rfc-valid-utf8-cjk",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "user",
+                "domain_part": "例え.テスト"
+            }
+        },
+        {
+            "id": "rfc-valid-utf8-circumflex",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "â",
+                "domain_part": "example.org"
+            }
+        },
+        {
+            "id": "rfc-valid-escaped-space-local",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "user\\ name",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-simple",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"username\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-comma",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"user,name\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-space",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"user name\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-at",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"user@name\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-escaped-quote",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"user\\\"name\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-escaped-char",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"\\a\"",
+                "domain_part": "example.org"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-escaped-space",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"test\\ test\"",
+                "domain_part": "example.org"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-empty",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"\"",
+                "domain_part": "example.org"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-only-escaped-quote",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"\\\"\"",
+                "domain_part": "example.org"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-escaped-backslash-mid",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"user\\\\name\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-invalid-quoted-trailing-backslash",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE in char "
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-double-dots",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"user..name\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-quoted-fws-crlf",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": null,
+                "local_part": "\"user\r\n name\"",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-comment-local-end",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    },
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice(comment)",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-comment-local-nested",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    },
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice((nested))",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-comment-local-escaped-space",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    },
+                    {
+                        "name": "QuotedPart",
+                        "code": 36,
+                        "rfc_number": 0,
+                        "message": "Deprecated Quoted String found between 300 and 92"
+                    },
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice(a\\ b)",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-comment-domain-after-at",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    },
+                    {
+                        "name": "DeprecatedComment",
+                        "code": 37,
+                        "rfc_number": 0,
+                        "message": "Deprecated comments"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "(comment).example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-comment-domain-mid",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "sub(comment).example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-fws-before-at",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice ",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-invalid-fws-after-at",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:  "
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:   in char  "
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-valid-fws-crlf-sp-before-at",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "CFWSWithFWS",
+                        "code": 18,
+                        "rfc_number": 0,
+                        "message": "Folding whites space followed by folding white space"
+                    },
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice\r\n ",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-invalid-fws-crlf-htab-after-at",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: \r\n"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: \r\n in char \r\n"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-valid-ipv4-literal",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[192.0.2.1]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-literal-full",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:0db8:0000:0000:0000:0000:0000:0001]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-literal-compressed",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:db8:1ff::a0b:dbd0]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-literal-start-double-colon",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    },
+                    {
+                        "name": "IPV6ColonStart",
+                        "code": 76,
+                        "rfc_number": 5322,
+                        "message": ":: found at the start of the domain literal"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:::1]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-literal-ipv4-mapped",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:db8::192.0.2.1]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-bad-char-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    },
+                    {
+                        "name": "IPV6BadChar",
+                        "code": 74,
+                        "rfc_number": 5322,
+                        "message": "Bad char in IPV6 domain literal"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:db8::gggg]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-double-colon-twice-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    },
+                    {
+                        "name": "IPV6DoubleColon",
+                        "code": 73,
+                        "rfc_number": 5322,
+                        "message": "Double colon found after IPV6 tag"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001::db8::1]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-group-count-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    },
+                    {
+                        "name": "IPV6GroupCount",
+                        "code": 72,
+                        "rfc_number": 5322,
+                        "message": "Group count is not IPV6 valid"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:db8:1]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-deprecated-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    },
+                    {
+                        "name": "IPV6Deprecated",
+                        "code": 13,
+                        "rfc_number": 5321,
+                        "message": "Deprecated form of IPV6"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:db8:1:2:3::4:5]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-max-groups-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    },
+                    {
+                        "name": "IPV6MaxGroups",
+                        "code": 75,
+                        "rfc_number": 5321,
+                        "message": "Reached the maximum number of IPV6 groups allowed"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:db8:1:2:3:4::5:6]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-colon-end-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    },
+                    {
+                        "name": "IPV6ColonEnd",
+                        "code": 77,
+                        "rfc_number": 5322,
+                        "message": ":: found at the end of the domain literal"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[IPv6:2001:db8:1:2:3:4:5:]"
+            }
+        },
+        {
+            "id": "rfc-valid-ipv6-colon-start-warning",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "DomainLiteral",
+                        "code": 70,
+                        "rfc_number": 5322,
+                        "message": "Domain Literal"
+                    },
+                    {
+                        "name": "IPV6ColonStart",
+                        "code": 76,
+                        "rfc_number": 5322,
+                        "message": ":: found at the start of the domain literal"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[:2001:db8::1]"
+            }
+        },
+        {
+            "id": "rfc-valid-domain-literal-generic",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "DomainLiteral",
+                        "code": 70,
+                        "rfc_number": 5322,
+                        "message": "Domain Literal"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[example]"
+            }
+        },
+        {
+            "id": "rfc-valid-domain-literal-fws",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "CFWSWithFWS",
+                        "code": 18,
+                        "rfc_number": 0,
+                        "message": "Folding whites space followed by folding white space"
+                    },
+                    {
+                        "name": "DomainLiteral",
+                        "code": 70,
+                        "rfc_number": 5322,
+                        "message": "Domain Literal"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[ 192.0.2.1]"
+            }
+        },
+        {
+            "id": "rfc-valid-domain-literal-obsolete-lf",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "DomainLiteral",
+                        "code": 70,
+                        "rfc_number": 5322,
+                        "message": "Domain Literal"
+                    },
+                    {
+                        "name": "ObsoleteDTEXT",
+                        "code": 71,
+                        "rfc_number": 5322,
+                        "message": "Obsolete DTEXT in domain literal"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "[\n192.0.2.1]"
+            }
+        },
+        {
+            "id": "rfc-valid-local-64",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-warn-local-65",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "LocalTooLong",
+                        "code": 64,
+                        "rfc_number": 5322,
+                        "message": "Local part is too long, exceeds 64 chars (octets)"
+                    }
+                ],
+                "error": null,
+                "local_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-valid-label-63",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
+            }
+        },
+        {
+            "id": "rfc-invalid-second-label-63-quirk",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LabelTooLong",
+                        "code": 245,
+                        "description": "Domain \"label\" is longer than 63 characters"
+                    },
+                    "code": 245,
+                    "description": "Domain \"label\" is longer than 63 characters in char ."
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-label-64",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LabelTooLong",
+                        "code": 245,
+                        "description": "Domain \"label\" is longer than 63 characters"
+                    },
+                    "code": 245,
+                    "description": "Domain \"label\" is longer than 63 characters in char ."
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-idn-label-too-long",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "LabelTooLong",
+                        "code": 245,
+                        "description": "Domain \"label\" is longer than 63 characters"
+                    },
+                    "code": 245,
+                    "description": "Domain \"label\" is longer than 63 characters in char ."
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-valid-domain-253-warn-email-long",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "EmailTooLong",
+                        "code": 66,
+                        "rfc_number": 0,
+                        "message": "Email is too long, exceeds 254"
+                    }
+                ],
+                "error": null,
+                "local_part": "a",
+                "domain_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eeeee.com"
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-254",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "EmailTooLong",
+                        "code": 66,
+                        "rfc_number": 0,
+                        "message": "Email is too long, exceeds 254"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DomainTooLong",
+                        "code": 244,
+                        "description": "Domain is longer than 253 characters"
+                    },
+                    "code": 244,
+                    "description": "Domain is longer than 253 characters in char "
+                },
+                "local_part": "a",
+                "domain_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eeeeee.com"
+            }
+        },
+        {
+            "id": "rfc-valid-email-254",
+            "out": {
+                "valid": true,
+                "has_warnings": false,
+                "warnings": [],
+                "error": null,
+                "local_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "domain_part": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.ee.com"
+            }
+        },
+        {
+            "id": "rfc-warn-email-255",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "EmailTooLong",
+                        "code": 66,
+                        "rfc_number": 0,
+                        "message": "Email is too long, exceeds 254"
+                    }
+                ],
+                "error": null,
+                "local_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "domain_part": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.eee.com"
+            }
+        },
+        {
+            "id": "rfc-invalid-empty",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDomainPart",
+                        "code": 131,
+                        "description": "No domain part found"
+                    },
+                    "code": 131,
+                    "description": "No domain part found in char "
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-no-at",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDomainPart",
+                        "code": 131,
+                        "description": "No domain part found"
+                    },
+                    "code": 131,
+                    "description": "No domain part found in char "
+                },
+                "local_part": "plainaddress",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-no-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoLocalPart",
+                        "code": 130,
+                        "description": "No local part"
+                    },
+                    "code": 130,
+                    "description": "No local part in char @"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-dot-at-start-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DotAtStart",
+                        "code": 141,
+                        "description": "Starts with a DOT"
+                    },
+                    "code": 141,
+                    "description": "Starts with a DOT in char ."
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-dot-at-end-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DotAtEnd",
+                        "code": 142,
+                        "description": "Dot at the end"
+                    },
+                    "code": 142,
+                    "description": "Dot at the end in char ."
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-consecutive-dot-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ConsecutiveDot",
+                        "code": 132,
+                        "description": "Concecutive DOT found"
+                    },
+                    "code": 132,
+                    "description": "Concecutive DOT found in char ."
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-comma-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token found"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token found in char ,"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-angle-bracket-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token found"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token found in char <"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-unclosed-quote",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnclosedQuotedString",
+                        "code": 145,
+                        "description": "Unclosed quoted string"
+                    },
+                    "code": 145,
+                    "description": "Unclosed quoted string in char \""
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-mid-quote",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: https://tools.ietf.org/html/rfc5322#section-3.2.4 - quoted string should be a unit"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: https://tools.ietf.org/html/rfc5322#section-3.2.4 - quoted string should be a unit in char \""
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-quote-not-followed-by-at",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE in char \""
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-quote-unescaped-lf",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE in char \n"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-quote-unescaped-cr",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE in char \r"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-quote-unescaped-htab",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "QuotedString",
+                        "code": 11,
+                        "rfc_number": 0,
+                        "message": "Quoted String found between  and \""
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Expecting ATEXT between DQUOTE in char \t"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-escape-atom-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Found ATOM after escaping"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Found ATOM after escaping in char \\"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-unclosed-comment-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnclosedComment",
+                        "code": 146,
+                        "description": "No closing comment token found"
+                    },
+                    "code": 146,
+                    "description": "No closing comment token found in char ("
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-unclosed-nested-comment",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnclosedComment",
+                        "code": 146,
+                        "description": "No closing comment token found"
+                    },
+                    "code": 146,
+                    "description": "No closing comment token found in char )"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-unopened-comment-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnOpenedComment",
+                        "code": 152,
+                        "description": "Missing opening comment parentheses - https://tools.ietf.org/html/rfc5322#section-3.2.2"
+                    },
+                    "code": 152,
+                    "description": "Missing opening comment parentheses - https://tools.ietf.org/html/rfc5322#section-3.2.2 in char )"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-comment-not-followed-by-at",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    },
+                    {
+                        "name": "CFWSNearAt",
+                        "code": 49,
+                        "rfc_number": 0,
+                        "message": "Deprecated folding white space near @"
+                    }
+                ],
+                "error": null,
+                "local_part": "(comment)alice",
+                "domain_part": "example.com"
+            }
+        },
+        {
+            "id": "rfc-invalid-atext-after-cfws-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "AtextAfterCFWS",
+                        "code": 133,
+                        "description": "ATEXT found after CFWS"
+                    },
+                    "code": 133,
+                    "description": "ATEXT found after CFWS in char  "
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-cr-no-lf-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "CRNoLF",
+                        "code": 150,
+                        "description": "Missing LF after CR"
+                    },
+                    "code": 150,
+                    "description": "Missing LF after CR in char \r"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-crlf-x2-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "CRLFX2",
+                        "code": 148,
+                        "description": "CR  LF tokens found twice"
+                    },
+                    "code": 148,
+                    "description": "CR  LF tokens found twice in char \r\n"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-bare-lf-local",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingCTEXT",
+                        "code": 139,
+                        "description": "Expecting CTEXT"
+                    },
+                    "code": 139,
+                    "description": "Expecting CTEXT in char \n"
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-zwsp-token",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid tokens found"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid tokens found in char "
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-bidi-rlo-token",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid tokens found"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid tokens found in char "
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-emoji-symbol",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid tokens found"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid tokens found in char "
+                },
+                "local_part": "",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-no-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDomainPart",
+                        "code": 131,
+                        "description": "No domain part found"
+                    },
+                    "code": 131,
+                    "description": "No domain part found in char "
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-space-only-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "NoDomainPart",
+                        "code": 131,
+                        "description": "No domain part found"
+                    },
+                    "code": 131,
+                    "description": "No domain part found in char  "
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-consecutive-at",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ConsecutiveAt",
+                        "code": 128,
+                        "description": "@ found after another @"
+                    },
+                    "code": 128,
+                    "description": "@ found after another @ in char @"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-dot-at-start-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DotAtStart",
+                        "code": 141,
+                        "description": "Starts with a DOT"
+                    },
+                    "code": 141,
+                    "description": "Starts with a DOT in char ."
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-dot-at-end-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DotAtEnd",
+                        "code": 142,
+                        "description": "Dot at the end"
+                    },
+                    "code": 142,
+                    "description": "Dot at the end in char "
+                },
+                "local_part": "alice",
+                "domain_part": "example.com."
+            }
+        },
+        {
+            "id": "rfc-invalid-consecutive-dot-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ConsecutiveDot",
+                        "code": 132,
+                        "description": "Concecutive DOT found"
+                    },
+                    "code": 132,
+                    "description": "Concecutive DOT found in char ."
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-hyphen-after-at",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DomainHyphened",
+                        "code": 144,
+                        "description": "S_HYPHEN found in domain"
+                    },
+                    "code": 144,
+                    "description": "S_HYPHEN found in domain in char -"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-hyphen-before-dot",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DomainHyphened",
+                        "code": 144,
+                        "description": "S_HYPHEN found in domain"
+                    },
+                    "code": 144,
+                    "description": "S_HYPHEN found in domain in char -"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-hyphen-at-end",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "DomainHyphened",
+                        "code": 144,
+                        "description": "S_HYPHEN found in domain"
+                    },
+                    "code": 144,
+                    "description": "S_HYPHEN found in domain in char -"
+                },
+                "local_part": "alice",
+                "domain_part": "example.com-"
+            }
+        },
+        {
+            "id": "rfc-invalid-slash-in-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "CharNotAllowed",
+                        "code": 1,
+                        "description": "Character not allowed"
+                    },
+                    "code": 1,
+                    "description": "Character not allowed in char /"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-backslash-in-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "CharNotAllowed",
+                        "code": 1,
+                        "description": "Character not allowed"
+                    },
+                    "code": 1,
+                    "description": "Character not allowed in char \\"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-comma-in-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: ,"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: , in char ,"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-trailing-space-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "CFWSWithFWS",
+                        "code": 18,
+                        "rfc_number": 0,
+                        "message": "Folding whites space followed by folding white space"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:  "
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:   in char  "
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-atext-after-cfws-domain",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "CFWSWithFWS",
+                        "code": 18,
+                        "rfc_number": 0,
+                        "message": "Folding whites space followed by folding white space"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:  "
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:   in char  "
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-unclosed-domain-comment",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnclosedComment",
+                        "code": 146,
+                        "description": "No closing comment token found"
+                    },
+                    "code": 146,
+                    "description": "No closing comment token found in char ("
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-unopened-domain-comment",
+            "out": {
+                "valid": false,
+                "has_warnings": false,
+                "warnings": [],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnOpenedComment",
+                        "code": 152,
+                        "description": "Missing opening comment parentheses - https://tools.ietf.org/html/rfc5322#section-3.2.2"
+                    },
+                    "code": 152,
+                    "description": "Missing opening comment parentheses - https://tools.ietf.org/html/rfc5322#section-3.2.2 in char )"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-comment-no-dot",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "Comment",
+                        "code": 17,
+                        "rfc_number": 0,
+                        "message": "Comments found in this email"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: DOT not found near CLOSEPARENTHESIS"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: DOT not found near CLOSEPARENTHESIS in char )"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-literal-unclosed",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingDomainLiteralClose",
+                        "code": 137,
+                        "description": "Closing bracket ']' for domain literal not found"
+                    },
+                    "code": 137,
+                    "description": "Closing bracket ']' for domain literal not found in char ["
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-literal-nested-bracket",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingDTEXT",
+                        "code": 129,
+                        "description": "Expecting DTEXT"
+                    },
+                    "code": 129,
+                    "description": "Expecting DTEXT in char ["
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-literal-nul",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingDTEXT",
+                        "code": 129,
+                        "description": "Expecting DTEXT"
+                    },
+                    "code": 129,
+                    "description": "Expecting DTEXT in char \u0000"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-literal-cr",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "CRNoLF",
+                        "code": 150,
+                        "description": "Missing LF after CR"
+                    },
+                    "code": 150,
+                    "description": "Missing LF after CR in char ["
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-literal-backslash",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "ObsoleteDTEXT",
+                        "code": 71,
+                        "rfc_number": 5322,
+                        "message": "Obsolete DTEXT in domain literal"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "UnusualElements",
+                        "code": 201,
+                        "description": "Unusual element found, wourld render invalid in majority of cases. Element found: \\"
+                    },
+                    "code": 201,
+                    "description": "Unusual element found, wourld render invalid in majority of cases. Element found: \\ in char \\"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-invalid-domain-literal-trailing-data",
+            "out": {
+                "valid": false,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    }
+                ],
+                "error": {
+                    "kind": "InvalidEmail",
+                    "reason": {
+                        "name": "ExpectingATEXT",
+                        "code": 137,
+                        "description": "Expecting ATEXT (Printable US-ASCII). Extended: Unexpected data after domain literal"
+                    },
+                    "code": 137,
+                    "description": "Expecting ATEXT (Printable US-ASCII). Extended: Unexpected data after domain literal in char extra"
+                },
+                "local_part": "alice",
+                "domain_part": ""
+            }
+        },
+        {
+            "id": "rfc-domain-literal-after-label",
+            "out": {
+                "valid": true,
+                "has_warnings": true,
+                "warnings": [
+                    {
+                        "name": "TLD",
+                        "code": 9,
+                        "rfc_number": 0,
+                        "message": "RFC5321, TLD"
+                    },
+                    {
+                        "name": "AddressLiteral",
+                        "code": 12,
+                        "rfc_number": 5321,
+                        "message": "Address literal in domain part"
+                    }
+                ],
+                "error": null,
+                "local_part": "alice",
+                "domain_part": "sub[192.0.2.1]"
+            }
+        }
+    ]
+}

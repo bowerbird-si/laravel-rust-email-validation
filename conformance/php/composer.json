@@ -4,8 +4,10 @@
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": "^8.4",
-        "egulias/email-validator": "4.0.5"
+        "php": "^8.5",
+        "ext-intl": "*",
+        "egulias/email-validator": "4.0.5",
+        "illuminate/validation": "^13.0"
     },
     "config": {
         "sort-packages": true

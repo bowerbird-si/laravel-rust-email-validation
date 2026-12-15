@@ -1,0 +1,129 @@
+{
+  "group": "multiple",
+  "cases": [
+    {
+      "id": "multi-allow-all-valid",
+      "fn": "multiple",
+      "mode": "allow_all_errors",
+      "email": "alice@example.com",
+      "validations": [
+        {
+          "kind": "rfc"
+        },
+        {
+          "kind": "no_rfc_warnings"
+        },
+        {
+          "kind": "spoof"
+        },
+        {
+          "kind": "dns",
+          "zones": {
+            "example.com": {
+              "a_mx": [
+                {
+                  "type": "MX",
+                  "target": "mail.example.com",
+                  "pri": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-allow-all-collects-multiple-errors",
+      "fn": "multiple",
+      "mode": "allow_all_errors",
+      "email": "pаypal@sub.test",
+      "validations": [
+        {
+          "kind": "spoof"
+        },
+        {
+          "kind": "dns",
+          "zones": {}
+        }
+      ]
+    },
+    {
+      "id": "multi-allow-all-collects-warnings-and-errors",
+      "fn": "multiple",
+      "mode": "allow_all_errors",
+      "email": "\"pаypal\"@example.com",
+      "validations": [
+        {
+          "kind": "no_rfc_warnings"
+        },
+        {
+          "kind": "spoof"
+        },
+        {
+          "kind": "dns",
+          "zones": {
+            "example.com": {
+              "a_mx": [
+                {
+                  "type": "MX",
+                  "target": ".",
+                  "pri": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-stop-on-error-short-circuits",
+      "fn": "multiple",
+      "mode": "stop_on_error",
+      "email": "not-an-email",
+      "validations": [
+        {
+          "kind": "rfc"
+        },
+        {
+          "kind": "dns",
+          "zones": {}
+        }
+      ]
+    },
+    {
+      "id": "multi-stop-on-error-runs-until-first-failure",
+      "fn": "multiple",
+      "mode": "stop_on_error",
+      "email": "pаypal@example.com",
+      "validations": [
+        {
+          "kind": "rfc"
+        },
+        {
+          "kind": "spoof"
+        },
+        {
+          "kind": "dns",
+          "zones": {
+            "example.com": {
+              "a_mx": [
+                {
+                  "type": "MX",
+                  "target": "mail.example.com",
+                  "pri": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-empty-list-error",
+      "fn": "multiple",
+      "mode": "allow_all_errors",
+      "email": "alice@example.com",
+      "validations": []
+    }
+  ]
+}

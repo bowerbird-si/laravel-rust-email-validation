@@ -1,0 +1,155 @@
+{
+  "group": "spoof",
+  "cases": [
+    {
+      "id": "spoof-valid-ascii",
+      "fn": "spoof",
+      "email": "alice@example.com"
+    },
+    {
+      "id": "spoof-valid-ascii-digits-symbols",
+      "fn": "spoof",
+      "email": "alice123+tag@example.com"
+    },
+    {
+      "id": "spoof-valid-latin-accents",
+      "fn": "spoof",
+      "email": "müller@möller.example"
+    },
+    {
+      "id": "spoof-valid-cyrillic-only",
+      "fn": "spoof",
+      "email": "Кириллица@Кириллица"
+    },
+    {
+      "id": "spoof-valid-cyrillic-idn",
+      "fn": "spoof",
+      "email": "инфо@письмо.испытание"
+    },
+    {
+      "id": "spoof-valid-latin-han",
+      "fn": "spoof",
+      "email": "latin漢字@example.com"
+    },
+    {
+      "id": "spoof-valid-japanese-latin",
+      "fn": "spoof",
+      "email": "latin漢字ひらがなカタカナ@example.com"
+    },
+    {
+      "id": "spoof-valid-japanese-domain",
+      "fn": "spoof",
+      "email": "user@例え.テスト"
+    },
+    {
+      "id": "spoof-valid-korean-latin",
+      "fn": "spoof",
+      "email": "latin漢字조선말@example.com"
+    },
+    {
+      "id": "spoof-valid-bopomofo-latin",
+      "fn": "spoof",
+      "email": "latin漢字ㄅㄆㄇㄈ@example.com"
+    },
+    {
+      "id": "spoof-valid-han-only-test-tld",
+      "fn": "spoof",
+      "email": "用户@例子.测试"
+    },
+    {
+      "id": "spoof-valid-empty",
+      "fn": "spoof",
+      "email": ""
+    },
+    {
+      "id": "spoof-valid-common-digits",
+      "fn": "spoof",
+      "email": "12345@67890"
+    },
+    {
+      "id": "spoof-valid-prolonged-sound-latin",
+      "fn": "spoof",
+      "email": "user@ー.example"
+    },
+    {
+      "id": "spoof-invalid-cyrillic-latin-homograph-local",
+      "fn": "spoof",
+      "email": "pаypal@example.com"
+    },
+    {
+      "id": "spoof-invalid-cyrillic-latin-homograph-domain",
+      "fn": "spoof",
+      "email": "alice@exаmple.com"
+    },
+    {
+      "id": "spoof-invalid-cyrillic-local-latin-domain",
+      "fn": "spoof",
+      "email": "тест@example.com"
+    },
+    {
+      "id": "spoof-invalid-latin-local-cyrillic-domain",
+      "fn": "spoof",
+      "email": "alice@пример.испытание"
+    },
+    {
+      "id": "spoof-invalid-cyrillic-latin-han-kana",
+      "fn": "spoof",
+      "email": "Кириллицаlatin漢字ひらがなカタカナ"
+    },
+    {
+      "id": "spoof-invalid-greek-latin",
+      "fn": "spoof",
+      "email": "αlpha@example.com"
+    },
+    {
+      "id": "spoof-invalid-arabic-latin",
+      "fn": "spoof",
+      "email": "مرحبا@example.com"
+    },
+    {
+      "id": "spoof-invalid-hebrew-latin",
+      "fn": "spoof",
+      "email": "שלום@example.com"
+    },
+    {
+      "id": "spoof-invalid-devanagari-latin",
+      "fn": "spoof",
+      "email": "हिन्दी@example.com"
+    },
+    {
+      "id": "spoof-invalid-cyrillic-greek",
+      "fn": "spoof",
+      "email": "Кириллицаα@Кириллица"
+    },
+    {
+      "id": "spoof-invalid-cyrillic-han",
+      "fn": "spoof",
+      "email": "Кириллица漢字@Кириллица"
+    },
+    {
+      "id": "spoof-invalid-japanese-korean-mixed",
+      "fn": "spoof",
+      "email": "latinひらがな조선말@example.com"
+    },
+    {
+      "id": "spoof-invalid-japanese-bopomofo-mixed",
+      "fn": "spoof",
+      "email": "latinひらがなㄅㄆㄇㄈ@example.com"
+    },
+    {
+      "id": "spoof-invalid-korean-bopomofo-mixed",
+      "fn": "spoof",
+      "email": "latin조선말ㄅㄆㄇㄈ@example.com"
+    },
+    {
+      "id": "spoof-invalid-mixed-digits-arabic-latin",
+      "fn": "spoof",
+      "email": "123٤٥٦@example.com"
+    },
+    {
+      "id": "spoof-invalid-cyrillic-prolonged-sound",
+      "fn": "spoof",
+      "email": "Кириллицаー@Кириллица"
+    }
+  ]
+}

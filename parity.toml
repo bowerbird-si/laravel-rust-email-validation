@@ -5,37 +5,217 @@ schema = 1
 [upstream]
 package = "egulias/email-validator"
 version = "4.0.5"
-commit = "9bef884e12278a7b89b64adbfb9379c021d3c102"     # the full commit SHA of that release
+commit = "9bef884e12278a7b89b64adbfb9379c021d3c102"
 license = "MIT"
 url = "https://github.com/egulias/EmailValidator"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
+"doctrine/lexer" = "3.0.3"
 "egulias/email-validator" = "4.0.5"
+"illuminate/container" = "v13.46.0"
+"illuminate/support" = "v13.46.0"
+"illuminate/translation" = "v13.46.0"
+"illuminate/validation" = "v13.46.0"
+"symfony/polyfill-intl-idn" = "v1.43.0"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+setup = "install-php-extensions intl @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 245
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# ---------------------------------------------------------------------------
+# Validator facade and parsers
+# ---------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of egulias/email-validator"
+id = "validator.is_valid"
+upstream = "EmailValidator::isValid($email, $emailValidation)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validator.warnings"
+upstream = "EmailValidator::hasWarnings() / getWarnings()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validator.error"
+upstream = "EmailValidator::getError() (InvalidEmail::reason(), code(), description())"
+status = "planned"
+core = true
+
+[[ability]]
+id = "parser.email_parts"
+upstream = "EmailParser::parse(), getLocalPart(), getDomainPart()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "parser.message_id_parts"
+upstream = "MessageIDParser::parse(), getLeftPart(), getRightPart()"
+status = "planned"
+core = false
+
+# ---------------------------------------------------------------------------
+# RFC validation and strict no-warnings validation
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "validation.rfc.valid_addresses"
+upstream = "RFCValidation valid dot-atom, quoted, commented, FWS, UTF-8, and literal addresses"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.rfc.local_part_errors"
+upstream = "RFCValidation local-part syntax, quoting, comment, escaping, and FWS errors"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.rfc.domain_part_errors"
+upstream = "RFCValidation domain-part syntax, hyphen, label length (ASCII and IDN), and domain length errors"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.rfc.domain_literal"
+upstream = "RFCValidation IPv4/IPv6/generic domain literal errors and warnings"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.rfc.warnings"
+upstream = "RFCValidation warnings (LocalTooLong, EmailTooLong, TLD, Comment, DeprecatedComment, CFWSNearAt, CFWSWithFWS, QuotedString, QuotedPart)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.no_rfc_warnings"
+upstream = "NoRFCWarningsValidation rejecting any RFC warning with RFCWarnings (997)"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Message-ID validation
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "validation.message_id"
+upstream = "MessageIDValidation (RFC 5322 msg-id left/right rules and CommentsInIDRight)"
+status = "planned"
+core = false
+
+# ---------------------------------------------------------------------------
+# Spoof check validation (UTS #39)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "validation.spoof_check"
+upstream = "SpoofCheckValidation (Unicode mixed-script / homograph check returning SpoofEmail)"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# DNS check validation
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "validation.dns.mx_and_fallback"
+upstream = "DNSCheckValidation MX, A, and AAAA lookup, IDN punycode conversion, and parent-domain walk"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.dns.null_mx"
+upstream = "DNSCheckValidation RFC 7505 Null MX rejection (DomainAcceptsNoMail and NoDNSMXRecord)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.dns.no_records_and_errors"
+upstream = "DNSCheckValidation NoDNSRecord and UnableToGetDNSRecord handling"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.dns.reserved_and_local"
+upstream = "DNSCheckValidation local single-label and RFC 2606 / RFC 6762 reserved TLD blocking (LocalOrReservedDomain)"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Composite validation
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "validation.multiple.allow_all_errors"
+upstream = "MultipleValidationWithAnd (ALLOW_ALL_ERRORS aggregating MultipleErrors and warnings)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.multiple.stop_on_error"
+upstream = "MultipleValidationWithAnd (STOP_ON_ERROR short-circuiting on first failure)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validation.multiple.empty_list"
+upstream = "MultipleValidationWithAnd rejecting an empty validation list (EmptyValidationList)"
+status = "planned"
+core = false
+
+# ---------------------------------------------------------------------------
+# Laravel email validation rule mapping
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "laravel.rule.rfc_and_strict"
+upstream = "Laravel email, email:rfc, and email:strict rule (including 254-byte and CR/LF pre-checks)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.rule.dns"
+upstream = "Laravel email:dns rule with pluggable/fake DNS resolver"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.rule.spoof"
+upstream = "Laravel email:spoof rule"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.rule.filter"
+upstream = "Laravel email:filter rule (FilterEmailValidation / FILTER_VALIDATE_EMAIL)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.rule.filter_unicode"
+upstream = "Laravel email:filter_unicode rule (FilterEmailValidation::unicode / FILTER_FLAG_EMAIL_UNICODE)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.rule.combined"
+upstream = "Laravel email:rfc,strict,dns,spoof,filter,filter_unicode combined modes and Rule::email() builder"
 status = "planned"
 core = true
