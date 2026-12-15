@@ -21,7 +21,9 @@ pub use result::{InvalidEmail, InvalidReason, ValidationOutcome};
 pub use validation::dns;
 #[cfg(feature = "dns-hickory")]
 pub use validation::dns::HickoryDnsResolver;
-pub use validation::dns::{AsyncDnsResolver, DnsCheckOptions, DnsCheckValidation, DnsResolver};
+pub use validation::dns::{
+    AsyncDnsResolver, DnsCheckOptions, DnsCheckValidation, DnsLookupStrategy, DnsResolver,
+};
 pub use validation::filter::{FilterEmailValidation, FilterUnicodeEmailValidation};
 pub use validation::multiple::{MultipleMode, MultipleValidationWithAnd, ValidationConfigError};
 pub use validation::spoof::{

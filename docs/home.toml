@@ -1,5 +1,5 @@
 tagline = "Rust port of egulias/email-validator: RFC email, DNS, and Unicode spoof validation for Laravel for Rust."
-lead = "Validates email addresses with RFC 5321/5322/6531 syntax parsing, strict no-warnings checks, Message-ID parsing, UTS #39 Unicode spoof detection, PHP-compatible filter checks, and trait-based DNS MX/A/AAAA validation. Ships a framework-free core crate, a Laravel for Rust 0.3 rule adapter, and an offline testing fake verified against 245 PHP 8.5 fixtures."
+lead = "Validates email addresses with RFC 5321/5322/6531 syntax parsing, strict no-warnings checks, Message-ID parsing, UTS #39 Unicode spoof detection, PHP-compatible filter checks, and trait-based DNS MX/A/AAAA validation. Ships a framework-free core crate, a Laravel for Rust 0.3 rule adapter, and an offline testing fake verified against 253 PHP 8.5 fixtures."
 install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-email-validation laravel-rust-email-validation"
 
 [[feature]]
@@ -83,7 +83,7 @@ async fn rejects_null_mx(app: Application) -> laravel::Result<()> {
     let fake = app.scope(|| async { testing::fake().await }).await?;
     fake.null_mx("example.com");
 
-    let candidate = ["alice", "example.com"].join("@");
+    let candidate = ["user", "example.com"].join("@");
     app.post("/api/register")
         .header("accept", "application/json")
         .json(serde_json::json!({ "email": candidate }))

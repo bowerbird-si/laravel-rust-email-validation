@@ -20,6 +20,8 @@ fn configure() -> laravel::foundation::ApplicationBuilder {
 | Environment variable | Field | Default | Meaning |
 | --- | --- | --- | --- |
 | `EMAIL_VALIDATION_DNS_TIMEOUT` | `dns_timeout` | `5s` | Timeout per Hickory DNS query group (in seconds when set via env) |
+| `EMAIL_VALIDATION_DNS_OVERALL_TIMEOUT` | `dns_overall_timeout` | `5s` | Timeout for the full DNS validation (in seconds when set via env) |
+| `EMAIL_VALIDATION_MAX_DNS_QUERIES` | `max_dns_queries` | `8` | Maximum query groups per DNS validation |
 | `EMAIL_VALIDATION_ALLOW_RESERVED_DOMAINS` | `allow_reserved_domains` | `false` | Allow DNS queries for reserved/local suffixes |
 | `EMAIL_VALIDATION_MAX_DNS_LABELS` | `max_dns_labels` | `127` | Maximum number of DNS labels accepted before rejection |
 | `EMAIL_VALIDATION_MAX_INPUT_BYTES` | `max_input_bytes` | `4096` | Maximum input byte length accepted by RFC and Message-ID parsers |
@@ -64,11 +66,14 @@ At boot, `EmailValidationConfig::validate()` rejects zero durations or zero limi
 
 You can also construct a rule from a comma-separated mode string with `EmailRule::from_modes("rfc,strict,spoof")?`. Unknown mode names return `Err(RuleParseError)`.
 
-Before running any mode, `EmailRule` applies Laravel's pre-checks:
+Laravel skips ordinary rules on missing fields, blank strings, and null on nullable fields.
+Use `Option<String>` for a typed nullable field, or `Rules::nullable` for an untyped field.
+The default HTTP input middleware can convert an empty string to null before validation.
+Use `required` when a field must be present and nonblank.
 
-- Absent, `null`, or empty string values pass unless combined with `required`.
-- Non-string input values fail validation.
-- Strings longer than 254 bytes or containing `\r` or `\n` fail validation.
+`EmailRule` rejects an explicit null on a plain field and rejects other non-string values.
+When the rule evaluates a string, it rejects input over 254 bytes or containing `\r`, `\n`, or `\0`.
+Non-DNS modes must pass before DNS runs.
 
 ## Cargo features
 

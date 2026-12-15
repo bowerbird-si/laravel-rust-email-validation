@@ -291,8 +291,9 @@ function dispatch(array $case): mixed
         }
 
         $rule = $mappedModes === [] ? 'email' : 'email:' . implode(',', $mappedModes);
-        $value = $case['value'];
-        $v = $factory->make(['email' => $value], ['email' => [$rule]]);
+        $rules = ($case['nullable'] ?? false) ? ['nullable', $rule] : [$rule];
+        $data = ($case['missing'] ?? false) ? [] : ['email' => $case['value']];
+        $v = $factory->make($data, ['email' => $rules]);
         $valid = $v->passes();
 
         ConfigurableFakeDnsValidation::$wrapper = null;

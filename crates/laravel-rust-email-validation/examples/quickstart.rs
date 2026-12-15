@@ -22,7 +22,7 @@ async fn register(Valid(form): Valid<Register>) -> &'static str {
 
 fn main() -> ExitCode {
     // The core validator also works outside a Laravel application.
-    let sample = ["alice", "example.com"].join("@");
+    let sample = ["user", "example.com"].join("@");
     let report = EmailValidator::new().validate(&sample, &RfcValidation::default());
     assert!(report.is_valid());
 

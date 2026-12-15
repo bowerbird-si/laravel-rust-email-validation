@@ -99,7 +99,7 @@ async fn cookbook_strict_registration_and_null_mx_recipes() {
         .create();
     app.boot().await.expect("app boots");
 
-    let candidate = ["alice", "example.com"].join("@");
+    let candidate = ["user", "example.com"].join("@");
     app.post("/api/register")
         .header("accept", "application/json")
         .json(serde_json::json!({ "email": candidate }))
@@ -122,9 +122,9 @@ async fn cookbook_strict_registration_and_null_mx_recipes() {
 
 #[test]
 fn cookbook_core_parsing_message_id_dns_and_confusables() {
-    let candidate = ["alice", "example.com"].join("@");
+    let candidate = ["user", "example.com"].join("@");
     let (local, domain, warnings) = inspect_address(&candidate).expect("valid email");
-    assert_eq!(local, "alice");
+    assert_eq!(local, "user");
     assert_eq!(domain, "example.com");
     assert!(warnings.is_empty());
 
@@ -133,11 +133,8 @@ fn cookbook_core_parsing_message_id_dns_and_confusables() {
     assert_eq!(left, "msg-123");
     assert_eq!(right, "example.com");
 
-    assert!(are_confusable("p\u{0430}ypal.example", "paypal.example"));
-    assert_eq!(
-        confusable_skeleton("p\u{0430}ypal"),
-        confusable_skeleton("paypal")
-    );
+    assert!(are_confusable("br\u{0430}nd.example", "brand.example"));
+    assert_eq!(confusable_skeleton("br\u{0430}nd"), confusable_skeleton("brand"));
 
     let validations: Vec<Box<dyn EmailValidation>> = vec![
         Box::new(NoRfcWarningsValidation::default()),

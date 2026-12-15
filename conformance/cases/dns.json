@@ -4,7 +4,7 @@
     {
       "id": "dns-valid-mx",
       "fn": "dns",
-      "email": "alice@example.com",
+      "email": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -20,7 +20,7 @@
     {
       "id": "dns-valid-a-fallback",
       "fn": "dns",
-      "email": "alice@example.org",
+      "email": "user@example.org",
       "zones": {
         "example.org": {
           "a_mx": [
@@ -35,7 +35,7 @@
     {
       "id": "dns-valid-aaaa-fallback",
       "fn": "dns",
-      "email": "alice@example.net",
+      "email": "user@example.net",
       "zones": {
         "example.net": {
           "a_mx": [],
@@ -51,7 +51,7 @@
     {
       "id": "dns-valid-mx-when-aaaa-errors",
       "fn": "dns",
-      "email": "alice@example.com",
+      "email": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -68,7 +68,7 @@
     {
       "id": "dns-valid-parent-domain-walk",
       "fn": "dns",
-      "email": "alice@deep.sub.example.com",
+      "email": "user@deep.sub.example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -84,7 +84,7 @@
     {
       "id": "dns-valid-subdomain-when-parent-empty",
       "fn": "dns",
-      "email": "alice@mail.example.org",
+      "email": "user@mail.example.org",
       "zones": {
         "example.org": {
           "a_mx": [],
@@ -104,13 +104,13 @@
     {
       "id": "dns-valid-idn-punycode",
       "fn": "dns",
-      "email": "alice@müller.example.com",
+      "email": "user@ümlaut.example.com",
       "zones": {
         "example.com": {
           "a_mx": [],
           "aaaa": []
         },
-        "xn--mller-kva.example.com": {
+        "xn--mlaut-jva.example.com": {
           "a_mx": [
             {
               "type": "MX",
@@ -124,7 +124,7 @@
     {
       "id": "dns-valid-trailing-dot",
       "fn": "dns",
-      "email": "alice@example.com.",
+      "email": "user@example.com.",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -140,7 +140,7 @@
     {
       "id": "dns-invalid-null-mx-dot",
       "fn": "dns",
-      "email": "alice@example.com",
+      "email": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -156,7 +156,7 @@
     {
       "id": "dns-invalid-null-mx-empty",
       "fn": "dns",
-      "email": "alice@example.com",
+      "email": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -172,7 +172,7 @@
     {
       "id": "dns-invalid-valid-mx-then-null-mx",
       "fn": "dns",
-      "email": "alice@example.com",
+      "email": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -193,13 +193,13 @@
     {
       "id": "dns-invalid-no-records",
       "fn": "dns",
-      "email": "alice@missing.example.com",
+      "email": "user@missing.example.com",
       "zones": {}
     },
     {
       "id": "dns-invalid-missing-type-key",
       "fn": "dns",
-      "email": "alice@example.com",
+      "email": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -213,7 +213,7 @@
     {
       "id": "dns-invalid-lookup-error",
       "fn": "dns",
-      "email": "alice@example.com",
+      "email": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx_error": true
@@ -223,7 +223,7 @@
     {
       "id": "dns-invalid-local-single-label",
       "fn": "dns",
-      "email": "alice@localhost",
+      "email": "user@localhost",
       "zones": {}
     },
     {
@@ -235,67 +235,67 @@
     {
       "id": "dns-invalid-reserved-test",
       "fn": "dns",
-      "email": "alice@sub.test",
+      "email": "user@sub.test",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-example",
       "fn": "dns",
-      "email": "alice@sub.example",
+      "email": "user@sub.example",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-invalid",
       "fn": "dns",
-      "email": "alice@sub.invalid",
+      "email": "user@sub.invalid",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-localhost-tld",
       "fn": "dns",
-      "email": "alice@sub.localhost",
+      "email": "user@sub.localhost",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-local",
       "fn": "dns",
-      "email": "alice@printer.local",
+      "email": "user@printer.local",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-intranet",
       "fn": "dns",
-      "email": "alice@mail.intranet",
+      "email": "user@mail.intranet",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-internal",
       "fn": "dns",
-      "email": "alice@mail.internal",
+      "email": "user@mail.internal",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-private",
       "fn": "dns",
-      "email": "alice@mail.private",
+      "email": "user@mail.private",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-corp",
       "fn": "dns",
-      "email": "alice@mail.corp",
+      "email": "user@mail.corp",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-home",
       "fn": "dns",
-      "email": "alice@mail.home",
+      "email": "user@mail.home",
       "zones": {}
     },
     {
       "id": "dns-invalid-reserved-lan",
       "fn": "dns",
-      "email": "alice@mail.lan",
+      "email": "user@mail.lan",
       "zones": {}
     }
   ]

@@ -21,6 +21,12 @@ pub enum ConfigError {
     /// The DNS deadline must be positive.
     #[error("EMAIL_VALIDATION_DNS_TIMEOUT must be greater than zero")]
     DnsTimeout,
+    /// The overall DNS deadline must be positive.
+    #[error("EMAIL_VALIDATION_DNS_OVERALL_TIMEOUT must be greater than zero")]
+    DnsOverallTimeout,
+    /// The DNS query budget must be positive.
+    #[error("EMAIL_VALIDATION_MAX_DNS_QUERIES must be greater than zero")]
+    DnsQueries,
     /// The DNS label count exceeds the bounds of a DNS name or is zero.
     #[error("EMAIL_VALIDATION_MAX_DNS_LABELS must be between 1 and 127")]
     DnsLabels,
@@ -46,6 +52,12 @@ pub struct EmailValidationConfig {
     /// Timeout per Hickory query group in seconds, defaulting to five.
     #[env("EMAIL_VALIDATION_DNS_TIMEOUT", seconds, default = 5)]
     pub dns_timeout: ExactDuration,
+    /// Total DNS validation timeout in seconds, defaulting to five.
+    #[env("EMAIL_VALIDATION_DNS_OVERALL_TIMEOUT", seconds, default = 5)]
+    pub dns_overall_timeout: ExactDuration,
+    /// Upper bound on DNS query groups per validation, defaulting to eight.
+    #[env("EMAIL_VALIDATION_MAX_DNS_QUERIES", default = 8)]
+    pub max_dns_queries: usize,
     /// Allow Egulias DNS validation to query reserved names, defaulting to false.
     #[env("EMAIL_VALIDATION_ALLOW_RESERVED_DOMAINS", default = false)]
     pub allow_reserved_domains: bool,
@@ -73,6 +85,12 @@ impl EmailValidationConfig {
         if Duration::from(self.dns_timeout).is_zero() {
             return Err(ConfigError::DnsTimeout);
         }
+        if Duration::from(self.dns_overall_timeout).is_zero() {
+            return Err(ConfigError::DnsOverallTimeout);
+        }
+        if self.max_dns_queries == 0 {
+            return Err(ConfigError::DnsQueries);
+        }
         if !(1..=127).contains(&self.max_dns_labels) {
             return Err(ConfigError::DnsLabels);
         }
@@ -90,6 +108,8 @@ impl EmailValidationConfig {
         DnsCheckOptions::default()
             .allow_reserved_domains(self.allow_reserved_domains)
             .with_timeout(self.dns_timeout.into())
+            .with_overall_timeout(self.dns_overall_timeout.into())
+            .with_max_queries(self.max_dns_queries)
             .with_max_labels(self.max_dns_labels)
     }
 

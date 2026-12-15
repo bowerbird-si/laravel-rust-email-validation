@@ -4,17 +4,17 @@
     {
       "id": "spoof-valid-ascii",
       "fn": "spoof",
-      "email": "alice@example.com"
+      "email": "user@example.com"
     },
     {
       "id": "spoof-valid-ascii-digits-symbols",
       "fn": "spoof",
-      "email": "alice123+tag@example.com"
+      "email": "user123+tag@example.com"
     },
     {
       "id": "spoof-valid-latin-accents",
       "fn": "spoof",
-      "email": "müller@möller.example"
+      "email": "ümlaut@dömain.example"
     },
     {
       "id": "spoof-valid-cyrillic-only",
@@ -74,12 +74,12 @@
     {
       "id": "spoof-invalid-cyrillic-latin-homograph-local",
       "fn": "spoof",
-      "email": "pаypal@example.com"
+      "email": "brаnd@example.com"
     },
     {
       "id": "spoof-invalid-cyrillic-latin-homograph-domain",
       "fn": "spoof",
-      "email": "alice@exаmple.com"
+      "email": "user@subа.example.com"
     },
     {
       "id": "spoof-invalid-cyrillic-local-latin-domain",
@@ -89,7 +89,7 @@
     {
       "id": "spoof-invalid-latin-local-cyrillic-domain",
       "fn": "spoof",
-      "email": "alice@пример.испытание"
+      "email": "user@пример.испытание"
     },
     {
       "id": "spoof-invalid-cyrillic-latin-han-kana",

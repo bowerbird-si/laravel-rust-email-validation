@@ -77,6 +77,8 @@ fn application<'a>(env: impl IntoIterator<Item = (&'a str, &'a str)>) -> Applica
 async fn provider_discovers_config_and_rejects_invalid_bounds() -> laravel::Result<()> {
     let app = application([
         ("EMAIL_VALIDATION_DNS_TIMEOUT", "2"),
+        ("EMAIL_VALIDATION_DNS_OVERALL_TIMEOUT", "3"),
+        ("EMAIL_VALIDATION_MAX_DNS_QUERIES", "4"),
         ("EMAIL_VALIDATION_ALLOW_RESERVED_DOMAINS", "true"),
         ("EMAIL_VALIDATION_MAX_DNS_LABELS", "12"),
         ("EMAIL_VALIDATION_MAX_INPUT_BYTES", "128"),
@@ -87,6 +89,8 @@ async fn provider_discovers_config_and_rejects_invalid_bounds() -> laravel::Resu
     let service = app.resolve::<EmailValidationService>().await;
     let config = service.config();
     assert_eq!(config.dns_options().timeout, Duration::from_secs(2));
+    assert_eq!(config.dns_options().overall_timeout, Duration::from_secs(3));
+    assert_eq!(config.dns_options().max_queries, 4);
     assert!(config.dns_options().allow_reserved_domains);
     assert_eq!(config.dns_options().max_labels, 12);
     assert_eq!(config.parser_limits().max_input_bytes, 128);
@@ -97,6 +101,8 @@ async fn provider_discovers_config_and_rejects_invalid_bounds() -> laravel::Resu
 
     for (name, value) in [
         ("EMAIL_VALIDATION_DNS_TIMEOUT", "0"),
+        ("EMAIL_VALIDATION_DNS_OVERALL_TIMEOUT", "0"),
+        ("EMAIL_VALIDATION_MAX_DNS_QUERIES", "0"),
         ("EMAIL_VALIDATION_MAX_DNS_LABELS", "0"),
         ("EMAIL_VALIDATION_MAX_DNS_LABELS", "128"),
         ("EMAIL_VALIDATION_MAX_INPUT_BYTES", "0"),
@@ -213,6 +219,8 @@ async fn dns_blocks_reserved_domains_and_invalid_transport_input_before_lookup()
     fake.allow_a("private.test");
     for value in [
         "member@private.test",
+        "member.account",
+        "member\0@example.com",
         "member\r@example.com",
         "member\n@example.com",
     ] {
@@ -315,5 +323,65 @@ fn parsed_and_fluent_modes_are_ordered_and_deduplicated() -> Result<(), Box<dyn 
         .ok_or("invalid mode accepted")?;
     assert_eq!(err.mode, "native");
     assert!(EmailRule::from_modes("rfc,,strict").is_err());
+    Ok(())
+}
+
+#[tokio::test]
+async fn composite_runs_all_eligible_non_dns_checks_before_dns() {
+    let fake = Arc::new(FakeDnsResolver::default());
+    let compat = laravel_rust_email_validation::DnsCheckOptions::php_compat();
+    let rfc_first = EmailRule::new().rfc().dns().with_resolver(fake.clone());
+    assert!(!rfc_first.validate_str("member.account").await.is_valid());
+
+    for (mode, input) in [
+        ("rfc", "member.account"),
+        ("strict", "user@localhost"),
+        ("spoof", "brаnd@example.com"),
+        ("filter", "ümlaut@example.com"),
+        ("filter_unicode", "user(comment)@example.com"),
+    ] {
+        let rule = EmailRule::from_modes(&format!("dns,{mode}"))
+            .unwrap_or_else(|error| panic!("invalid test mode: {error}"))
+            .with_resolver(fake.clone())
+            .with_dns_options(compat);
+        assert!(!rule.validate_str(input).await.is_valid(), "{mode}");
+    }
+    assert!(fake.queries().is_empty());
+
+    // A failure in a local mode still gives a validation error without a DNS resolver.
+    assert!(
+        !EmailRule::new()
+            .dns()
+            .rfc()
+            .validate_str("member.account")
+            .await
+            .is_valid()
+    );
+}
+
+#[tokio::test]
+async fn adapter_rejects_cr_lf_and_nul_in_quoted_pairs() -> laravel::Result<()> {
+    let app = application([]);
+    let fake = app.scope(testing::fake).await?;
+    for ch in ['\r', '\n', '\0'] {
+        let input = format!("\"user\\{ch}member\"@example.com");
+        for rule in [
+            EmailRule::new(),
+            EmailRule::new().strict(),
+            EmailRule::new().filter(),
+            EmailRule::new().filter_unicode(),
+        ] {
+            let outcome = rule.validate_str(&input).await;
+            assert_eq!(
+                outcome.error().map(|error| error.reason()),
+                Some(&InvalidReason::CharNotAllowed)
+            );
+        }
+        app.post("/api/optional")
+            .json(json!({"email": input}))
+            .await
+            .assert_unprocessable();
+    }
+    fake.assert_no_queries();
     Ok(())
 }

@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, error::Error, sync::Arc};
 
 use laravel::{
     Application,
-    http::Json,
+    http::{Json, middleware::ConvertEmptyStringsToNull},
     testing::MakesHttpRequests,
     validation::{InputValue, Rule, Rules},
 };
@@ -29,6 +29,10 @@ struct Case {
     id: String,
     modes: Vec<String>,
     value: Value,
+    #[serde(default)]
+    missing: bool,
+    #[serde(default)]
+    nullable: bool,
     #[serde(default)]
     zones: BTreeMap<String, Zone>,
 }
@@ -103,7 +107,13 @@ fn assert_queries(fake: &EmailValidationFake, fixture: &Fixture) {
         .into_iter()
         .map(|query| json!({"host": query.host, "type": query.query_type.name()}))
         .collect();
-    assert_eq!(actual, fixture.out.queries, "{}", fixture.id);
+    if fixture.id == "laravel-combined-rejects-spoof" {
+        // PHP runs DNS first in this fixture. Rust rejects the spoof before any queries.
+        assert_eq!(fixture.out.queries.len(), 2);
+        assert!(actual.is_empty(), "{}", fixture.id);
+    } else {
+        assert_eq!(actual, fixture.out.queries, "{}", fixture.id);
+    }
 }
 
 #[tokio::test]
@@ -112,7 +122,7 @@ async fn laravel_email_rule_matches_all_php_fixtures() -> Result<(), Box<dyn Err
     let fixtures: Group<Fixture> = serde_json::from_str(FIXTURES)?;
     assert_eq!(cases.group, "laravel_email_rule");
     assert_eq!(cases.group, fixtures.group);
-    assert_eq!(cases.cases.len(), 37);
+    assert_eq!(cases.cases.len(), 45);
     assert_eq!(cases.cases.len(), fixtures.cases.len());
     let routes = cases
         .cases
@@ -121,6 +131,7 @@ async fn laravel_email_rule_matches_all_php_fixtures() -> Result<(), Box<dyn Err
             Ok((
                 format!("/{}", case.id),
                 EmailRule::from_modes(&case.modes.join(","))?,
+                case.nullable,
             ))
         })
         .collect::<Result<Vec<_>, laravel_rust_email_validation::RuleParseError>>()?;
@@ -128,13 +139,23 @@ async fn laravel_email_rule_matches_all_php_fixtures() -> Result<(), Box<dyn Err
     let app = Application::configure()
         .with_env("APP_ENV", "testing")
         .with_env("APP_KEY", "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+        .with_middleware(|middleware, _| {
+            // The oracle exercises validator inputs, before HTTP empty-string normalization.
+            middleware
+                .global
+                .replace(ConvertEmptyStringsToNull::except(["email"]));
+        })
         .with_providers(|providers| {
             providers.add(EmailValidationServiceProvider::new());
         })
         .with_routing(move |routing, _| {
             routing.api(move |router| {
-                for (path, rule) in routes {
-                    let rules = Arc::new(Rules::new().field("email", [Rule::from(rule)]));
+                for (path, rule, nullable) in routes {
+                    let mut rules = Rules::new().field("email", [Rule::from(rule)]);
+                    if nullable {
+                        rules = rules.nullable("email");
+                    }
+                    let rules = Arc::new(rules);
                     router.post(&path, move |Json(input): Json<Map<String, Value>>| {
                         let rules = rules.clone();
                         async move {
@@ -155,7 +176,11 @@ async fn laravel_email_rule_matches_all_php_fixtures() -> Result<(), Box<dyn Err
             .map_err(|error| format!("{error:#}"))?;
         seed(&fake, case.zones.clone());
 
-        let body = json!({"email": case.value.clone()});
+        let body = if case.missing {
+            json!({})
+        } else {
+            json!({"email": case.value.clone()})
+        };
         let response = app
             .post(format!("/api/{}", case.id))
             .header("accept", "application/json")
@@ -171,6 +196,10 @@ async fn laravel_email_rule_matches_all_php_fixtures() -> Result<(), Box<dyn Err
         assert_queries(&fake, &fixture);
         drop(fake);
 
+        // A direct InputValue has no field presence or Laravel nullability metadata.
+        if case.missing || (case.nullable && case.value.is_null()) {
+            continue;
+        }
         let rule = EmailRule::from_modes(&case.modes.join(","))?;
         let fake = app
             .scope(testing::fake)

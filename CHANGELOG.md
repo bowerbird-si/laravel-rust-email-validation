@@ -8,4 +8,20 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- The package scaffold.
+- Framework-free RFC email and Message-ID parsers, strict no-warning validation, Unicode spoof
+  and confusable checks, PHP-style ASCII and Unicode filters, and reusable composite strategies.
+- Laravel for Rust's fluent `EmailRule`, application configuration and service provider, and
+  an offline per-application DNS fake.
+- Synchronous and asynchronous DNS resolver traits, an optional Hickory resolver, and
+  `DnsLookupStrategy` with `DnsCheckOptions::php_compat()` for PHP's bare-host and parent-first behavior.
+- 253 PHP 8.5 conformance fixtures covering Egulias and the Laravel rule, including nullable input,
+  IPv6 compression and Unicode quoted pairs.
+
+### Security
+
+- Exact-host DNS and a nonempty local part and domain by default. DNS requires a usable MX, A, or AAAA
+  record and blocks malformed hosts, IP addresses, and reserved namespaces including `home.arpa`.
+- A five-second overall DNS deadline and eight-query-group budget by default, configurable via
+  `DnsCheckOptions` or `EmailValidationConfig`.
+- Run syntax, spoof and filter checks before DNS. Reject CR, LF and NUL in the adapter and in native
+  filter quoted pairs. Default parser limits bound input size and email comment nesting.

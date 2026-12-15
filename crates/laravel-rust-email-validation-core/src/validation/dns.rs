@@ -11,9 +11,10 @@ pub use hickory::HickoryDnsResolver;
 use std::{
     collections::HashMap,
     future::Future,
+    net::IpAddr,
     pin::Pin,
     sync::{Arc, Mutex},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use idna::uts46::{AsciiDenyList, DnsLength, Hyphens, Uts46};
@@ -39,6 +40,22 @@ pub const RESERVED_DNS_TOP_LEVEL_NAMES: &[&str] = &[
     "lan",
 ];
 
+/// Host selection for PHP `DNSCheckValidation`.
+///
+/// ```
+/// use laravel_rust_email_validation_core::{DnsCheckOptions, DnsLookupStrategy};
+/// assert_eq!(DnsCheckOptions::default().lookup_strategy, DnsLookupStrategy::ExactHost);
+/// ```
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum DnsLookupStrategy {
+    /// Query only the full normalized host.
+    #[default]
+    ExactHost,
+    /// Walk from the two-label suffix to the full host, stopping at the first successful suffix.
+    ParentFirst,
+}
+
 /// Options for PHP-style DNS validation and the optional Hickory resolver.
 ///
 /// ```
@@ -55,6 +72,17 @@ pub struct DnsCheckOptions {
     pub timeout: Duration,
     /// Maximum number of labels in the original or normalized host.
     pub max_labels: usize,
+    /// Require an `@` separator and a nonempty local part and domain before DNS.
+    pub require_at_separator: bool,
+    /// Select which normalized host or suffixes to query.
+    pub lookup_strategy: DnsLookupStrategy,
+    /// Time budget for the entire check, including all resolver calls.
+    ///
+    /// Interrupts a pending async lookup with `dns-hickory` on a time-enabled Tokio runtime.
+    /// On other paths the deadline is checked before and after each resolver call.
+    pub overall_timeout: Duration,
+    /// Maximum resolver calls per check. A+MX and AAAA count separately.
+    pub max_queries: usize,
 }
 
 impl Default for DnsCheckOptions {
@@ -63,11 +91,53 @@ impl Default for DnsCheckOptions {
             allow_reserved_domains: false,
             timeout: Duration::from_secs(5),
             max_labels: 127,
+            require_at_separator: true,
+            lookup_strategy: DnsLookupStrategy::ExactHost,
+            overall_timeout: Duration::from_secs(5),
+            max_queries: 8,
         }
     }
 }
 
 impl DnsCheckOptions {
+    /// Enable PHP's bare-host and parent-first lookup behavior while retaining resource limits.
+    ///
+    /// ```
+    /// use laravel_rust_email_validation_core::{DnsCheckOptions, DnsLookupStrategy};
+    /// let options = DnsCheckOptions::php_compat();
+    /// assert!(!options.require_at_separator);
+    /// assert_eq!(options.lookup_strategy, DnsLookupStrategy::ParentFirst);
+    /// ```
+    pub fn php_compat() -> Self {
+        Self::default()
+            .require_at_separator(false)
+            .with_lookup_strategy(DnsLookupStrategy::ParentFirst)
+    }
+
+    /// Set whether to require a nonempty mailbox and host separated by `@`.
+    pub fn require_at_separator(mut self, require: bool) -> Self {
+        self.require_at_separator = require;
+        self
+    }
+
+    /// Select exact-host DNS validation or PHP's parent-first walk.
+    pub fn with_lookup_strategy(mut self, strategy: DnsLookupStrategy) -> Self {
+        self.lookup_strategy = strategy;
+        self
+    }
+
+    /// Set the maximum elapsed time for one DNS validation.
+    pub fn with_overall_timeout(mut self, timeout: Duration) -> Self {
+        self.overall_timeout = timeout;
+        self
+    }
+
+    /// Set the maximum number of query groups per DNS validation.
+    pub fn with_max_queries(mut self, max_queries: usize) -> Self {
+        self.max_queries = max_queries;
+        self
+    }
+
     /// Configure access to the namespaces blocked by PHP `DNSCheckValidation`.
     pub fn allow_reserved_domains(mut self, allow: bool) -> Self {
         self.allow_reserved_domains = allow;
@@ -242,8 +312,10 @@ impl AsyncDnsResolver for FakeDnsResolver {
 
 /// PHP `DNSCheckValidation`, parameterized by the caller's resolver.
 ///
-/// PHP tests parent domains before deeper subdomains and stops at the first successful suffix.
-/// DNS is a separate strategy from syntax validation.
+/// The default checks the exact host and requires a mailbox separator. Use
+/// [`DnsCheckOptions::php_compat`] for PHP's bare-host and parent-first behavior.
+/// DNS is a separate strategy from syntax validation. For an interruptible async deadline,
+/// enable `dns-hickory` and use a Tokio runtime with time enabled.
 ///
 /// ```
 /// use laravel_rust_email_validation_core::{DnsCheckValidation, EmailValidation, dns::FakeDnsResolver};
@@ -271,16 +343,29 @@ impl<R> DnsCheckValidation<R> {
 
 impl<R: DnsResolver> EmailValidation for DnsCheckValidation<R> {
     fn validate(&self, email: &str) -> ValidationOutcome {
+        let started = Instant::now();
         let host = match dns_host(email, self.options) {
             Ok(host) => host,
             Err(error) => return ValidationOutcome::invalid(error),
         };
+        let mut budget = DnsBudget::new(started, self.options);
         let mut state = DnsState::default();
-        for suffix in suffixes(&host) {
+        for suffix in suffixes(&host, self.options.lookup_strategy) {
+            if !budget.take_query() {
+                return exhausted();
+            }
             let a_and_mx = self.resolver.lookup(suffix, DnsQueryType::AAndMx);
-            let aaaa = a_and_mx
-                .is_ok()
-                .then(|| self.resolver.lookup(suffix, DnsQueryType::Aaaa));
+            let aaaa = if a_and_mx.is_ok() {
+                if !budget.take_query() {
+                    return exhausted();
+                }
+                Some(self.resolver.lookup(suffix, DnsQueryType::Aaaa))
+            } else {
+                None
+            };
+            if budget.timed_out() {
+                return exhausted();
+            }
             if state.evaluate(a_and_mx, aaaa) {
                 return state.finish(true);
             }
@@ -292,25 +377,81 @@ impl<R: DnsResolver> EmailValidation for DnsCheckValidation<R> {
 impl<R: AsyncDnsResolver> AsyncEmailValidation for DnsCheckValidation<R> {
     fn validate_async<'a>(&'a self, email: &'a str) -> ValidationFuture<'a> {
         Box::pin(async move {
-            let host = match dns_host(email, self.options) {
-                Ok(host) => host,
-                Err(error) => return ValidationOutcome::invalid(error),
-            };
-            let mut state = DnsState::default();
-            for suffix in suffixes(&host) {
-                let a_and_mx = self.resolver.lookup_async(suffix, DnsQueryType::AAndMx).await;
-                let aaaa = if a_and_mx.is_ok() {
-                    Some(self.resolver.lookup_async(suffix, DnsQueryType::Aaaa).await)
-                } else {
-                    None
-                };
-                if state.evaluate(a_and_mx, aaaa) {
-                    return state.finish(true);
-                }
+            let check = self.check_async(email);
+            #[cfg(feature = "dns-hickory")]
+            if tokio::runtime::Handle::try_current().is_ok() {
+                return tokio::time::timeout(self.options.overall_timeout, check)
+                    .await
+                    .unwrap_or_else(|_| exhausted());
             }
-            state.finish(false)
+            check.await
         })
     }
+}
+
+impl<R: AsyncDnsResolver> DnsCheckValidation<R> {
+    async fn check_async(&self, email: &str) -> ValidationOutcome {
+        let started = Instant::now();
+        let host = match dns_host(email, self.options) {
+            Ok(host) => host,
+            Err(error) => return ValidationOutcome::invalid(error),
+        };
+        let mut budget = DnsBudget::new(started, self.options);
+        let mut state = DnsState::default();
+        for suffix in suffixes(&host, self.options.lookup_strategy) {
+            if !budget.take_query() {
+                return exhausted();
+            }
+            let a_and_mx = self.resolver.lookup_async(suffix, DnsQueryType::AAndMx).await;
+            let aaaa = if a_and_mx.is_ok() {
+                if !budget.take_query() {
+                    return exhausted();
+                }
+                Some(self.resolver.lookup_async(suffix, DnsQueryType::Aaaa).await)
+            } else {
+                None
+            };
+            if budget.timed_out() {
+                return exhausted();
+            }
+            if state.evaluate(a_and_mx, aaaa) {
+                return state.finish(true);
+            }
+        }
+        state.finish(false)
+    }
+}
+
+struct DnsBudget {
+    started: Instant,
+    timeout: Duration,
+    remaining: usize,
+}
+
+impl DnsBudget {
+    fn new(started: Instant, options: DnsCheckOptions) -> Self {
+        Self {
+            started,
+            timeout: options.overall_timeout,
+            remaining: options.max_queries,
+        }
+    }
+
+    fn take_query(&mut self) -> bool {
+        if self.remaining == 0 || self.timed_out() {
+            return false;
+        }
+        self.remaining -= 1;
+        true
+    }
+
+    fn timed_out(&self) -> bool {
+        self.started.elapsed() >= self.timeout
+    }
+}
+
+fn exhausted() -> ValidationOutcome {
+    ValidationOutcome::invalid(InvalidEmail::new(InvalidReason::UnableToGetDnsRecord, ""))
 }
 
 fn dns_host(email: &str, options: DnsCheckOptions) -> Result<String, InvalidEmail> {
@@ -318,11 +459,24 @@ fn dns_host(email: &str, options: DnsCheckOptions) -> Result<String, InvalidEmai
     if email.len() > crate::ParserLimits::default().max_input_bytes {
         return Err(InvalidEmail::new(InvalidReason::InputTooLong, ""));
     }
-    let raw = email.rsplit_once('@').map_or(email, |(_, host)| host);
+    let raw = match email.rsplit_once('@') {
+        None | Some(("", _)) if options.require_at_separator => {
+            return Err(InvalidEmail::new(InvalidReason::NoLocalPart, ""));
+        }
+        Some((_, "")) if options.require_at_separator => {
+            return Err(InvalidEmail::new(InvalidReason::NoDomainPart, ""));
+        }
+        Some((_, host)) => host,
+        None => email,
+    };
     let dot = ['.', '。', '．', '｡'];
     let host = raw.strip_suffix(dot).unwrap_or(raw);
     let blocked = || InvalidEmail::new(InvalidReason::LocalOrReservedDomain, raw);
     let invalid = || InvalidEmail::new(InvalidReason::NoDnsRecord, "");
+
+    if host.parse::<IpAddr>().is_ok() {
+        return Err(invalid());
+    }
 
     let labels = host.split(dot);
     if !allowed_namespace(labels.clone(), options) {
@@ -345,10 +499,13 @@ fn dns_host(email: &str, options: DnsCheckOptions) -> Result<String, InvalidEmai
             DnsLength::Verify,
         )
         .map_err(|_| invalid())?;
-    if !allowed_namespace(ascii.split('.'), options) {
+    if !allowed_namespace(ascii.split('.'), options)
+        || (!options.allow_reserved_domains && (ascii == "home.arpa" || ascii.ends_with(".home.arpa")))
+    {
         return Err(blocked());
     }
-    if ascii.split('.').count() > options.max_labels
+    if ascii.parse::<IpAddr>().is_ok()
+        || ascii.split('.').count() > options.max_labels
         || !ascii
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
@@ -374,9 +531,11 @@ fn allowed_namespace<'a>(
     labels.next().is_some()
 }
 
-fn suffixes(host: &str) -> impl Iterator<Item = &str> {
-    host.rmatch_indices('.')
-        .skip(1)
+fn suffixes(host: &str, strategy: DnsLookupStrategy) -> impl Iterator<Item = &str> {
+    (strategy == DnsLookupStrategy::ParentFirst)
+        .then(|| host.rmatch_indices('.').skip(1))
+        .into_iter()
+        .flatten()
         .map(|(dot, _)| &host[dot + 1..])
         .chain(std::iter::once(host))
 }
@@ -394,14 +553,10 @@ impl DnsState {
             return self.fail(InvalidReason::UnableToGetDnsRecord);
         };
 
-        let mut records = records
+        let records = records
             .into_iter()
-            .chain(aaaa.and_then(Result::ok).into_iter().flatten())
-            .peekable();
-        if records.peek().is_none() {
-            return self.fail(InvalidReason::NoDnsRecord);
-        }
-
+            .chain(aaaa.and_then(Result::ok).into_iter().flatten());
+        let mut usable = false;
         for record in records {
             match record {
                 DnsRecord::MissingType => {
@@ -412,11 +567,15 @@ impl DnsState {
                     self.missing_mx_warning |= !self.saw_mx;
                     return self.fail(InvalidReason::DomainAcceptsNoMail);
                 }
-                DnsRecord::Mx(_) => self.saw_mx = true,
-                _ => {}
+                DnsRecord::Mx(_) => {
+                    self.saw_mx = true;
+                    usable = true;
+                }
+                DnsRecord::A | DnsRecord::Aaaa => usable = true,
+                DnsRecord::Other => {}
             }
         }
-        true
+        usable || self.fail(InvalidReason::NoDnsRecord)
     }
 
     fn fail(&mut self, reason: InvalidReason) -> bool {

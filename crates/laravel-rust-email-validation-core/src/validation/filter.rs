@@ -25,7 +25,7 @@ impl EmailValidation for FilterEmailValidation {
 ///
 /// ```
 /// use laravel_rust_email_validation_core::{EmailValidation, FilterUnicodeEmailValidation};
-/// assert!(FilterUnicodeEmailValidation.validate("müller@example.com").is_valid());
+/// assert!(FilterUnicodeEmailValidation.validate("ümlaut@example.com").is_valid());
 /// ```
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FilterUnicodeEmailValidation;
@@ -60,7 +60,12 @@ fn valid_local(local: &str, unicode: bool) -> bool {
             loop {
                 match chars.next() {
                     Some('"') => break,
-                    Some('\\') if chars.next().is_some_and(|ch| ch.is_ascii()) => {}
+                    Some('\\') => match chars.next() {
+                        Some(ch)
+                            if (ch.is_ascii() || (unicode && matches!(ch, 'K' | 'ſ')))
+                                && !matches!(ch, '\r' | '\n' | '\0') => {}
+                        _ => return false,
+                    },
                     Some(ch) if ch.is_ascii() && !matches!(ch, '\\' | '\0' | '\t' | '\r' | '\n' | ' ') => {}
                     Some(ch) if unicode && unicode_letter_or_number(ch) => {}
                     _ => return false,
@@ -106,7 +111,7 @@ fn valid_domain(domain: &str, unicode: bool) -> bool {
             || (literal
                 .get(..5)
                 .is_some_and(|tag| tag.eq_ignore_ascii_case("ipv6:"))
-                && literal[5..].parse::<Ipv6Addr>().is_ok());
+                && valid_ipv6(&literal[5..]));
     }
     let Some((_, tld)) = domain.rsplit_once('.') else {
         return false;
@@ -122,4 +127,15 @@ fn valid_domain(domain: &str, unicode: bool) -> bool {
                     .chars()
                     .all(|ch| ascii_class_letter(ch) || ch.is_ascii_digit() || ch == '-')
         })
+}
+
+fn valid_ipv6(address: &str) -> bool {
+    address.parse::<Ipv6Addr>().is_ok()
+        && (!address.contains("::")
+            || address
+                .split(':')
+                .filter(|group| !group.is_empty())
+                .map(|group| if group.contains('.') { 2 } else { 1 })
+                .sum::<usize>()
+                <= 6)
 }

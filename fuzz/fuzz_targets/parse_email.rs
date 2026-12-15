@@ -1,10 +1,12 @@
 #![no_main]
 
+use std::net::IpAddr;
+
 use laravel_rust_email_validation_core::{
     DnsCheckValidation, EmailParser, EmailValidator, FilterEmailValidation,
     FilterUnicodeEmailValidation, InvalidReason, MessageIdParser, MessageIdValidation,
     NoRfcWarningsValidation, ParserLimits, RfcValidation, SpoofCheckValidation,
-    dns::FakeDnsResolver,
+    dns::{DnsQueryType, DnsRecord, FakeDnsResolver},
 };
 use libfuzzer_sys::fuzz_target;
 
@@ -45,11 +47,44 @@ fuzz_target!(|data: &[u8]| {
         assert!(filter_unicode.is_valid());
     }
 
-    let resolver = FakeDnsResolver::default();
+    // Populate a parent domain with a valid MX and a child with Null MX so exact-host
+    // policy is exercised against non-empty answers.
+    let mut resolver = FakeDnsResolver::default();
+    resolver.insert(
+        "example.com",
+        DnsQueryType::AAndMx,
+        Ok(vec![DnsRecord::Mx("mail.example.com".to_owned())]),
+    );
+    resolver.insert(
+        "sub.example.com",
+        DnsQueryType::AAndMx,
+        Ok(vec![DnsRecord::Mx(".".to_owned())]),
+    );
     let dns = DnsCheckValidation::new(resolver.clone());
     let dns_out = validator.validate(&input, &dns);
-    assert!(!dns_out.is_valid());
-    for query in resolver.queries() {
+    let queries = resolver.queries();
+
+    if !input.contains('@') {
+        assert!(queries.is_empty(), "bare input without @ queried DNS: {queries:?}");
+        assert!(!dns_out.is_valid());
+    }
+    if let Some((_, domain)) = input.rsplit_once('@') {
+        if domain.trim_end_matches('.').eq_ignore_ascii_case("sub.example.com") {
+            assert!(!dns_out.is_valid(), "parent MX must not mask child Null MX");
+        }
+    }
+
+    for query in queries {
+        assert!(
+            query.host.parse::<IpAddr>().is_err(),
+            "parsed IP address queried: {}",
+            query.host
+        );
+        assert!(
+            query.host != "home.arpa" && !query.host.ends_with(".home.arpa"),
+            "home.arpa namespace queried: {}",
+            query.host
+        );
         let last_label = query.host.rsplit('.').next().unwrap_or("");
         assert!(
             !matches!(

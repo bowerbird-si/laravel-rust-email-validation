@@ -23,7 +23,11 @@ Every strategy in `laravel-rust-email-validation-core` implements `EmailValidati
 
 `RfcValidation` succeeds when syntax is valid even if warnings are present. Use `NoRfcWarningsValidation` (or Laravel's `strict` mode) when quoted strings, comments, folding whitespace, domain literals, missing TLDs, or over-length parts should be rejected.
 
-Both `EmailParser` and `MessageIdParser` accept a `ParserLimits` budget (4,096 input bytes and 64 nested comments by default). Exceeding either limit fails cleanly with `InvalidReason::InputTooLong` or `InvalidReason::CommentNestingTooDeep`.
+Both parsers apply the configurable 4,096-byte input limit and return `InvalidReason::InputTooLong`
+when it is exceeded. `EmailParser` also limits nested comments to 64 by default and returns
+`InvalidReason::CommentNestingTooDeep` at that boundary. RFC validation can accept escaped CR, LF,
+and NUL in a quoted local part with warnings. Strict validation rejects those warnings. The native
+filters and `EmailRule` reject all three controls in quoted pairs.
 
 ## Unicode spoof and confusable checks
 
@@ -37,22 +41,40 @@ Matching PHP's `Spoofchecker::SINGLE_SCRIPT`:
 
 For comparing two caller-supplied addresses or domains for same-script or cross-script lookalikes, the core also exports `confusable_skeleton(&str) -> String` and `are_confusable(&str, &str) -> bool`.
 
+The strategies operate on different representations:
+
+| Input | RFC syntax | Spoof check | DNS check |
+| --- | --- | --- | --- |
+| Zero-width space (U+200B) or right-to-left override (U+202E) | Rejects these format characters in either part | Can pass in an otherwise single-script string | Rejects them in the host, ignores the local part |
+| Variation selector 16 (U+FE0F) | Can pass in either part | Can pass in an otherwise single-script string | UTS #46 can remove it from the host |
+| Mixed-script Unicode domain (U-label) | Can pass | Checks the supplied scripts and may reject the mixture | Converts the domain to an ASCII A-label for lookup |
+| Equivalent punycode domain (A-label) | Can pass | Examines the supplied ASCII without decoding it to Unicode | Queries the same normalized name as for the U-label |
+
 ## DNS record checks
 
-`DnsCheckValidation` never performs network calls on its own: you inject either a synchronous `DnsResolver` or an asynchronous `AsyncDnsResolver` (such as `HickoryDnsResolver` when the `dns-hickory` feature is enabled, or `FakeDnsResolver` in tests).
+Inject a synchronous `DnsResolver` or an asynchronous `AsyncDnsResolver`. Use
+`HickoryDnsResolver` with `dns-hickory` for network DNS or `FakeDnsResolver` for offline tests.
 
-Before calling the resolver, `DnsCheckValidation` normalizes the host via UTS #46 punycode (`idna`) and rejects:
+The default requires a nonempty local part and domain separated by `@`, then queries only the
+normalized exact host. `DnsCheckOptions::php_compat()` accepts bare hosts and starts the lookup at
+the two-label suffix, walking toward the full host until a suffix succeeds. Set
+`.with_lookup_strategy(DnsLookupStrategy::ParentFirst)` to change only the lookup order.
 
-- Single-label local names
-- Reserved, mDNS, and private suffixes (`test`, `example`, `invalid`, `localhost`, `local`, `intranet`, `internal`, `private`, `corp`, `home`, `lan`) regardless of ASCII case, trailing dots, or UTS #46 width/separator variants
-- Empty labels, whitespace, control characters, and bracketed IP literals
+The policy rejects single-label local names, reserved suffixes, and `home.arpa` and its descendants.
+The reserved-suffix check accounts for case, trailing root dots, and UTS #46 width and separator
+variants. The reserved-namespace override permits those names. Malformed names, parsed IP
+addresses, and bracketed address literals remain blocked before lookup.
 
-The resolver walk starts at the two-label parent domain and moves outward toward the full host, querying `A+MX` and `AAAA`:
+Each A+MX and AAAA resolver call counts separately toward `max_queries` (eight by default).
+The total `overall_timeout` defaults to five seconds. Deadline or budget exhaustion returns
+`InvalidReason::UnableToGetDnsRecord`. With `dns-hickory` and a time-enabled Tokio runtime, the
+deadline can interrupt a pending lookup. Other paths check elapsed time before and after each
+resolver call.
 
-- An `A+MX` lookup error fails with `InvalidReason::UnableToGetDnsRecord` (code `3`).
-- An `AAAA` lookup error is ignored if `A+MX` succeeded.
-- No MX, A, or AAAA records fails with `InvalidReason::NoDnsRecord` (code `5`).
-- An RFC 7505 Null MX record (target `"."` or `""`) fails with `InvalidReason::DomainAcceptsNoMail` (code `154`) and records `Warning::NoDnsMxRecord` (code `6`) when no prior valid MX record was seen.
+- An A+MX lookup error returns `InvalidReason::UnableToGetDnsRecord` for that host.
+- An AAAA lookup error is ignored if the A+MX lookup succeeded.
+- A, AAAA, or usable MX records can establish success. An empty answer or unrelated records alone yield `InvalidReason::NoDnsRecord`.
+- Null MX yields `InvalidReason::DomainAcceptsNoMail` and records `Warning::NoDnsMxRecord` when no prior usable MX record was seen.
 
 ## Composite validation
 
@@ -61,3 +83,5 @@ Combine strategies with `MultipleValidationWithAnd::try_new(validations, mode)`:
 - `MultipleMode::AllowAllErrors` runs every strategy, merges warnings, and collects every failure into `InvalidEmail` (`reasons()` returns all reasons; `code()` returns `0` matching PHP `MultipleErrors`).
 - `MultipleMode::StopOnError` stops at the first failing strategy, skipping later checks such as DNS lookups.
 - Passing an empty list returns `Err(ValidationConfigError::EmptyValidationList)`.
+
+In Laravel's `EmailRule`, all non-DNS modes must pass before DNS can run, including in `AllowAllErrors` mode.

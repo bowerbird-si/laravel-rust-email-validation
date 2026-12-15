@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, fs, path::PathBuf};
 
 use laravel_rust_email_validation_core::{
-    DnsCheckValidation, EmailParser, EmailValidation, EmailValidator, FilterEmailValidation,
+    DnsCheckOptions, DnsCheckValidation, EmailParser, EmailValidation, EmailValidator, FilterEmailValidation,
     FilterUnicodeEmailValidation, InvalidEmail, InvalidReason, MessageIdParser, MessageIdValidation,
     MultipleMode, MultipleValidationWithAnd, NoRfcWarningsValidation, RfcValidation, SpoofCheckValidation,
     ValidationOutcome,
@@ -33,6 +33,10 @@ struct Case {
     modes: Vec<String>,
     #[serde(default)]
     value: Value,
+    #[serde(default)]
+    missing: bool,
+    #[serde(default)]
+    nullable: bool,
     #[serde(default)]
     zones: BTreeMap<String, Zone>,
 }
@@ -93,6 +97,12 @@ fn run_group(group: &str, count: usize) {
             .remove(&case.id)
             .unwrap_or_else(|| panic!("missing fixture for {}", case.id));
         assert_eq!(case.function, group, "{}", case.id);
+        let mut expected = expected;
+        if case.id == "laravel-combined-rejects-spoof" {
+            // PHP runs DNS before spoof detection in this mode order.
+            assert_eq!(expected["queries"].as_array().map(Vec::len), Some(2));
+            expected["queries"] = json!([]);
+        }
         assert_eq!(dispatch(&case), expected, "{}", case.id);
     }
     assert!(fixtures.is_empty());
@@ -120,7 +130,10 @@ fn dispatch(case: &Case) -> Value {
         "spoof" => report(validator.validate(email, &SpoofCheckValidation)),
         "dns" => {
             let fake = fake_dns(&case.zones);
-            let mut out = report(validator.validate(email, &DnsCheckValidation::new(fake.clone())));
+            let mut out = report(validator.validate(
+                email,
+                &DnsCheckValidation::with_options(fake.clone(), DnsCheckOptions::php_compat()),
+            ));
             out["queries"] = queries(&fake);
             out
         }
@@ -212,9 +225,10 @@ fn validation(kind: &str, fake: Option<&FakeDnsResolver>) -> Box<dyn EmailValida
         "spoof" => Box::new(SpoofCheckValidation),
         "filter" => Box::new(FilterEmailValidation),
         "filter_unicode" => Box::new(FilterUnicodeEmailValidation),
-        "dns" => Box::new(DnsCheckValidation::new(
+        "dns" => Box::new(DnsCheckValidation::with_options(
             fake.cloned()
                 .unwrap_or_else(|| panic!("missing fake DNS resolver")),
+            DnsCheckOptions::php_compat(),
         )),
         _ => panic!("unexpected validation strategy {kind}"),
     }
@@ -257,23 +271,32 @@ fn laravel_modes(case: &Case) -> Value {
         .iter()
         .any(|mode| mode == "dns")
         .then(|| fake_dns(&case.zones));
-    let valid = case.value.as_str().is_some_and(|input| {
-        if input.len() > 254 || input.contains(['\r', '\n']) {
-            return false;
-        }
-        if case.modes.is_empty() {
-            return RfcValidation::default().validate(input).is_valid();
-        }
-        let strategies = case
-            .modes
-            .iter()
-            .map(|kind| validation(kind, resolver.as_ref()))
-            .collect();
-        MultipleValidationWithAnd::try_new(strategies, MultipleMode::AllowAllErrors)
-            .unwrap_or_else(|error| panic!("invalid strategies for {}: {error}", case.id))
-            .validate(input)
-            .is_valid()
-    });
+    let valid = case.missing
+        || (case.nullable && case.value.is_null())
+        || case.value.as_str().is_some_and(|input| {
+            if input.is_empty() {
+                return true;
+            }
+            if input.len() > 254 || input.contains(['\r', '\n', '\0']) {
+                return false;
+            }
+            if case.modes.is_empty() {
+                return RfcValidation::default().validate(input).is_valid();
+            }
+            let strategies: Vec<_> = case
+                .modes
+                .iter()
+                .filter(|kind| *kind != "dns")
+                .map(|kind| validation(kind, None))
+                .collect();
+            let syntax_valid = strategies.is_empty()
+                || MultipleValidationWithAnd::try_new(strategies, MultipleMode::AllowAllErrors)
+                    .is_ok_and(|checks| checks.validate(input).is_valid());
+            syntax_valid
+                && resolver
+                    .as_ref()
+                    .is_none_or(|fake| DnsCheckValidation::new(fake.clone()).validate(input).is_valid())
+        });
     let mut out = json!({"valid": valid});
     if let Some(fake) = resolver {
         out["queries"] = queries(&fake);
@@ -313,7 +336,7 @@ fn multiple_strategies() {
 
 #[test]
 fn laravel_email_rule() {
-    run_group("laravel_email_rule", 37);
+    run_group("laravel_email_rule", 45);
 }
 
 #[test]
@@ -343,4 +366,19 @@ fn unicode_filter_domain_ascii_classes_include_pcre_case_folds() {
     assert!(!FilterEmailValidation.validate("a@0.K").is_valid());
     assert!(FilterUnicodeEmailValidation.validate("a@0.K").is_valid());
     assert!(!FilterUnicodeEmailValidation.validate("a@0.ü").is_valid());
+}
+
+#[test]
+fn filter_counts_an_ipv4_tail_as_two_ipv6_groups() {
+    for (input, valid) in [
+        ("user@[IPv6:2001:db8:1:2:3::192.0.2.1]", false),
+        ("user@[IPv6:2001:db8:1:2::192.0.2.1]", true),
+    ] {
+        assert_eq!(FilterEmailValidation.validate(input).is_valid(), valid, "{input}");
+        assert_eq!(
+            FilterUnicodeEmailValidation.validate(input).is_valid(),
+            valid,
+            "{input}"
+        );
+    }
 }

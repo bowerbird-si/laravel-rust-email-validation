@@ -7,9 +7,9 @@ use laravel::{
 
 use crate::{
     AsyncDnsResolver, AsyncEmailValidation, DEFAULT_VALIDATION_MESSAGE, DnsCheckOptions, DnsCheckValidation,
-    EmailValidationConfig, EmailValidationService, FilterEmailValidation, FilterUnicodeEmailValidation,
-    InvalidEmail, InvalidReason, MultipleMode, MultipleValidationWithAnd, NoRfcWarningsValidation,
-    ParserLimits, RfcValidation, SpoofCheckValidation, ValidationOutcome,
+    EmailValidation, EmailValidationConfig, EmailValidationService, FilterEmailValidation,
+    FilterUnicodeEmailValidation, InvalidEmail, InvalidReason, MultipleMode, MultipleValidationWithAnd,
+    NoRfcWarningsValidation, ParserLimits, RfcValidation, SpoofCheckValidation, ValidationOutcome,
 };
 
 /// Strategy names accepted by Laravel's email rule.
@@ -51,8 +51,9 @@ pub struct RuleParseError {
 
 /// Laravel's email validation rule and `Illuminate\Validation\Rules\Email` builder.
 ///
-/// With no modes specified, the rule runs RFC validation. Explicit modes run in the
-/// order supplied and must all pass. Combine this rule with `required` for presence.
+/// With no modes specified, the rule runs RFC validation. Non-DNS modes run first
+/// in the supplied order. All must pass before any DNS lookup. Combine this rule
+/// with `required` for presence.
 ///
 /// ```
 /// use laravel_rust_email_validation::EmailRule;
@@ -234,7 +235,7 @@ impl EmailRule {
         self
     }
 
-    /// Apply Laravel's byte and newline guards and run the selected strategies.
+    /// Apply the byte and control-character guards and run the selected strategies.
     ///
     /// A missing DNS resolver yields an invalid report with
     /// [`InvalidReason::UnableToGetDnsRecord`]. Reports may include raw input tokens.
@@ -247,10 +248,9 @@ impl EmailRule {
 
     /// Apply Laravel's email rule to a submitted value without an HTTP request.
     ///
-    /// Null and the empty string pass. Other values must be strings that pass the strategies.
+    /// Empty strings pass. Other values must be strings that pass the strategies.
     pub async fn validate_input_value(&self, value: &InputValue) -> bool {
         match value {
-            InputValue::Null => true,
             InputValue::String(value) => value.is_empty() || self.validate_str(value).await.is_valid(),
             _ => false,
         }
@@ -271,7 +271,7 @@ impl EmailRule {
         if value.len() > 254 {
             return Ok(invalid(InvalidReason::InputTooLong));
         }
-        if value.contains(['\r', '\n']) {
+        if value.contains(['\r', '\n', '\0']) {
             return Ok(invalid(InvalidReason::CharNotAllowed));
         }
         let config = service.map(EmailValidationService::config);
@@ -280,33 +280,43 @@ impl EmailRule {
             .or_else(|| config.map(EmailValidationConfig::parser_limits))
             .unwrap_or_default();
 
-        let mut strategies: Vec<Box<dyn AsyncEmailValidation>> = Vec::with_capacity(self.modes().len());
-        for mode in self.modes() {
-            let strategy: Box<dyn AsyncEmailValidation> = match mode {
-                EmailMode::Rfc => Box::new(RfcValidation::new(limits)),
-                EmailMode::Strict => Box::new(NoRfcWarningsValidation::new(limits)),
-                EmailMode::Dns => {
-                    let options = self
-                        .dns_options
-                        .or_else(|| config.map(EmailValidationConfig::dns_options))
-                        .unwrap_or_default();
-                    let resolver = self
-                        .resolver
-                        .clone()
-                        .or_else(|| service.and_then(|service| service.resolver(options)))
-                        .ok_or(MissingResolver)?;
-                    Box::new(DnsCheckValidation::with_options(resolver, options))
-                }
-                EmailMode::Spoof => Box::new(SpoofCheckValidation),
-                EmailMode::Filter => Box::new(FilterEmailValidation),
-                EmailMode::FilterUnicode => Box::new(FilterUnicodeEmailValidation),
-            };
-            strategies.push(strategy);
+        let strategies: Vec<Box<dyn EmailValidation>> = self
+            .modes()
+            .iter()
+            .filter_map(|mode| -> Option<Box<dyn EmailValidation>> {
+                Some(match mode {
+                    EmailMode::Rfc => Box::new(RfcValidation::new(limits)),
+                    EmailMode::Strict => Box::new(NoRfcWarningsValidation::new(limits)),
+                    EmailMode::Spoof => Box::new(SpoofCheckValidation),
+                    EmailMode::Filter => Box::new(FilterEmailValidation),
+                    EmailMode::FilterUnicode => Box::new(FilterUnicodeEmailValidation),
+                    EmailMode::Dns => return None,
+                })
+            })
+            .collect();
+        let mut report = MultipleValidationWithAnd::try_new(strategies, self.multiple_mode)
+            .map_or_else(|_| ValidationOutcome::valid(), |checks| checks.validate(value));
+        if report.is_valid() && self.modes().contains(&EmailMode::Dns) {
+            let options = self
+                .dns_options
+                .or_else(|| config.map(EmailValidationConfig::dns_options))
+                .unwrap_or_default();
+            let resolver = self
+                .resolver
+                .clone()
+                .or_else(|| service.and_then(|service| service.resolver(options)))
+                .ok_or(MissingResolver)?;
+            let dns = DnsCheckValidation::with_options(resolver, options)
+                .validate_async(value)
+                .await;
+            let warnings = report.warnings().iter().chain(dns.warnings()).cloned().collect();
+            let error = dns
+                .error()
+                .filter(|_| !dns.is_valid())
+                .map(|error| InvalidEmail::multiple([error.reason().clone()]));
+            report = ValidationOutcome::new(dns.is_valid(), warnings, error);
         }
-
-        let composite = MultipleValidationWithAnd::try_new(strategies, self.multiple_mode)
-            .unwrap_or_else(|_| unreachable!("the email rule always selects at least one mode"));
-        Ok(composite.validate_async(value).await)
+        Ok(report)
     }
 }
 
@@ -326,15 +336,9 @@ async fn current_service() -> Option<EmailValidationService> {
 }
 
 impl ValidationRule for EmailRule {
-    fn implicit(&self) -> bool {
-        // Laravel for Rust skips whitespace-only strings for ordinary rules, including CR and LF.
-        // Check the submitted string ourselves so a newline reaches the byte and newline guards.
-        true
-    }
-
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
         let value = match field.value {
-            None | Some(InputValue::Null) => return Ok(()),
+            None => return Ok(()),
             Some(InputValue::String(value)) if value.is_empty() => return Ok(()),
             value => value,
         };

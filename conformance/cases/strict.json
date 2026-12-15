@@ -4,17 +4,17 @@
     {
       "id": "strict-valid-simple",
       "fn": "strict",
-      "email": "alice@example.com"
+      "email": "user@example.com"
     },
     {
       "id": "strict-valid-plus-subdomain",
       "fn": "strict",
-      "email": "alice+tag@mail.example.org"
+      "email": "user+tag@mail.example.org"
     },
     {
       "id": "strict-valid-utf8",
       "fn": "strict",
-      "email": "müller@möller.example"
+      "email": "ümlaut@dömain.example"
     },
     {
       "id": "strict-valid-local-64",
@@ -29,37 +29,37 @@
     {
       "id": "strict-reject-tld-warning",
       "fn": "strict",
-      "email": "alice@localhost"
+      "email": "user@localhost"
     },
     {
       "id": "strict-reject-quoted-string",
       "fn": "strict",
-      "email": "\"alice\"@example.com"
+      "email": "\"user\"@example.com"
     },
     {
       "id": "strict-reject-comment-local",
       "fn": "strict",
-      "email": "alice(comment)@example.com"
+      "email": "user(comment)@example.com"
     },
     {
       "id": "strict-reject-comment-domain",
       "fn": "strict",
-      "email": "alice@sub(comment).example.com"
+      "email": "user@sub(comment).example.com"
     },
     {
       "id": "strict-reject-cfws-near-at",
       "fn": "strict",
-      "email": "alice @example.com"
+      "email": "user @example.com"
     },
     {
       "id": "strict-reject-ipv4-literal",
       "fn": "strict",
-      "email": "alice@[192.0.2.1]"
+      "email": "user@[192.0.2.1]"
     },
     {
       "id": "strict-reject-ipv6-literal",
       "fn": "strict",
-      "email": "alice@[IPv6:2001:db8::1]"
+      "email": "user@[IPv6:2001:db8::1]"
     },
     {
       "id": "strict-reject-local-too-long",
@@ -79,12 +79,12 @@
     {
       "id": "strict-invalid-syntax-dot-start",
       "fn": "strict",
-      "email": ".alice@example.com"
+      "email": ".user@example.com"
     },
     {
       "id": "strict-invalid-syntax-label-too-long",
       "fn": "strict",
-      "email": "alice@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
+      "email": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
     }
   ]
 }

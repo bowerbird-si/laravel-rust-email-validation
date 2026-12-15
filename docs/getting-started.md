@@ -29,10 +29,10 @@ laravel-rust-email-validation-core = { git = "https://github.com/bowerbird-si/la
 Create an `EmailValidator` and pass any strategy that implements `EmailValidation`:
 
 ```rust
-use laravel_rust_email_validation::{EmailValidator, NoRfcWarningsValidation, RfcValidation};
+use laravel_rust_email_validation_core::{EmailValidator, NoRfcWarningsValidation, RfcValidation};
 
 fn main() {
-    let candidate = ["alice", "example.com"].join("@");
+    let candidate = ["user", "example.com"].join("@");
     let validator = EmailValidator::new();
 
     let rfc = validator.validate(&candidate, &RfcValidation::default());
@@ -69,7 +69,7 @@ async fn register(Valid(form): Valid<Register>) -> &'static str {
 }
 
 fn main() -> ExitCode {
-    let sample = ["alice", "example.com"].join("@");
+    let sample = ["user", "example.com"].join("@");
     let report = EmailValidator::new().validate(&sample, &RfcValidation::default());
     assert!(report.is_valid());
 

@@ -29,7 +29,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 245
+count = 253
 source = "self"
 
 [parity]
@@ -82,7 +82,7 @@ core = true
 id = "parser.message_id_parts"
 upstream = "MessageIDParser::parse(), getLeftPart(), getRightPart()"
 status = "diverged"
-reason = "The core adds configurable byte and comment-depth limits with typed errors."
+reason = "The Message-ID parser adds a configurable input-byte limit."
 tests = [
   "crates/laravel-rust-email-validation-core/tests/security.rs::parser_byte_limit_precedes_tokenization",
 ]
@@ -176,8 +176,11 @@ core = false
 [[ability]]
 id = "validation.spoof_check"
 upstream = "SpoofCheckValidation (Unicode mixed-script / homograph check returning SpoofEmail)"
-status = "covered"
+status = "diverged"
+reason = "Uses the Unicode tables identified by SPOOF_UNICODE_VERSION and returns fresh diagnostics on each call."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::syntax_spoof_and_dns_treat_unicode_controls_and_alabels_differently",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
   "conformance/cases/spoof.json#spoof-valid-japanese-latin",
   "conformance/cases/spoof.json#spoof-invalid-cyrillic-latin-homograph-domain",
 ]
@@ -190,8 +193,14 @@ core = true
 [[ability]]
 id = "validation.dns.mx_and_fallback"
 upstream = "DNSCheckValidation MX, A, and AAAA lookup, IDN punycode conversion, and parent-domain walk"
-status = "covered"
+status = "diverged"
+reason = "Defaults to exact-host lookup, requires an @ separator, bounds elapsed time and query count, and requires an A, AAAA or usable MX record. DnsCheckOptions::php_compat() enables bare hosts and parent-first lookup."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::dns_requires_separator_and_both_mailbox_parts_by_default",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::exact_host_dns_does_not_use_a_positive_parent_in_sync_or_async_checks",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::parent_walk_counts_each_query_group_against_one_budget",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::async_dns_deadline_interrupts_a_stalled_lookup",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::unrelated_dns_records_do_not_establish_a_mail_route",
   "conformance/cases/dns.json#dns-valid-idn-punycode",
   "conformance/cases/dns.json#dns-valid-a-fallback",
 ]
@@ -221,8 +230,9 @@ core = true
 id = "validation.dns.reserved_and_local"
 upstream = "DNSCheckValidation local single-label and RFC 2606 / RFC 6762 reserved TLD blocking (LocalOrReservedDomain)"
 status = "diverged"
-reason = "DNS policy blocks case and UTS #46 variants of reserved suffixes, validates host syntax before lookups, and provides an explicit reserved-namespace override."
+reason = "Blocks case, trailing-dot and UTS #46 variants of reserved suffixes, including home.arpa and its descendants. Reserved namespaces require opt-in. Parsed IP addresses and malformed names are always blocked before lookup."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::dns_rejects_ip_addresses_even_in_php_compat_mode_with_reserved_opt_in",
   "crates/laravel-rust-email-validation-core/tests/security.rs::reserved_dns_is_blocked_before_any_queries",
   "crates/laravel-rust-email-validation-core/tests/security.rs::explicit_dns_opt_in_allows_reserved_names",
   "crates/laravel-rust-email-validation-core/tests/security.rs::malformed_dns_names_are_never_queried",
@@ -236,8 +246,10 @@ core = true
 [[ability]]
 id = "validation.multiple.allow_all_errors"
 upstream = "MultipleValidationWithAnd (ALLOW_ALL_ERRORS aggregating MultipleErrors and warnings)"
-status = "covered"
+status = "diverged"
+reason = "Each call computes fresh errors and warnings when a composition is reused."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reused_strategies_return_fresh_errors_and_warnings",
   "conformance/cases/multiple.json#multi-allow-all-collects-warnings-and-errors",
 ]
 core = true
@@ -269,6 +281,10 @@ id = "laravel.rule.rfc_and_strict"
 upstream = "Laravel email, email:rfc, and email:strict rule (including 254-byte and CR/LF pre-checks)"
 status = "covered"
 tests = [
+  "conformance/cases/laravel_email_rule.json#laravel-default-missing-field",
+  "conformance/cases/laravel_email_rule.json#laravel-default-empty-string",
+  "conformance/cases/laravel_email_rule.json#laravel-default-rejects-null",
+  "conformance/cases/laravel_email_rule.json#laravel-nullable-accepts-null",
   "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
   "conformance/fixtures/laravel_email_rule.json#laravel-default-valid",
   "conformance/fixtures/laravel_email_rule.json#laravel-default-invalid-syntax",
@@ -309,8 +325,12 @@ core = true
 [[ability]]
 id = "laravel.rule.filter"
 upstream = "Laravel email:filter rule (FilterEmailValidation / FILTER_VALIDATE_EMAIL)"
-status = "covered"
+status = "diverged"
+reason = "Rejects CR, LF and NUL even in quoted pairs to prevent header injection and unexpected C-string truncation."
 tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::escaped_controls_are_rejected_by_native_filters_but_rfc_retains_warning_behavior",
+  "conformance/cases/laravel_email_rule.json#laravel-filter-rejects-ipv6-single-group-compression",
+  "crates/laravel-rust-email-validation-core/tests/conformance.rs::filter_counts_an_ipv4_tail_as_two_ipv6_groups",
   "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
   "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-simple",
   "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-plus-subdomain",
@@ -331,8 +351,12 @@ core = true
 [[ability]]
 id = "laravel.rule.filter_unicode"
 upstream = "Laravel email:filter_unicode rule (FilterEmailValidation::unicode / FILTER_FLAG_EMAIL_UNICODE)"
-status = "covered"
+status = "diverged"
+reason = "Rejects CR, LF and NUL even in quoted pairs to prevent header injection and unexpected C-string truncation."
 tests = [
+  "conformance/cases/laravel_email_rule.json#laravel-filter-unicode-valid-quoted-kelvin",
+  "conformance/cases/laravel_email_rule.json#laravel-filter-unicode-valid-quoted-long-s",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::escaped_controls_are_rejected_by_native_filters_but_rfc_retains_warning_behavior",
   "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
   "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-valid-ascii",
   "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-valid-utf8-local",
@@ -347,8 +371,11 @@ core = true
 [[ability]]
 id = "laravel.rule.combined"
 upstream = "Laravel email:rfc,strict,dns,spoof,filter,filter_unicode combined modes and Rule::email() builder"
-status = "covered"
+status = "diverged"
+reason = "Runs non-DNS modes before DNS and skips DNS after a non-DNS failure, rejects NUL at the adapter boundary, and reports unknown modes as RuleParseError."
 tests = [
+  "crates/laravel-rust-email-validation/tests/adapter.rs::composite_runs_all_eligible_non_dns_checks_before_dns",
+  "crates/laravel-rust-email-validation/tests/adapter.rs::adapter_rejects_cr_lf_and_nul_in_quoted_pairs",
   "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
   "conformance/fixtures/laravel_email_rule.json#laravel-combined-all-valid",
   "conformance/fixtures/laravel_email_rule.json#laravel-combined-rejects-spoof",

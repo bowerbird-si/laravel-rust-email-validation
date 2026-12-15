@@ -76,7 +76,7 @@ pub async fn verify_null_mx_is_rejected() -> laravel::Result<()> {
     let fake = app.scope(|| async { testing::fake().await }).await?;
     fake.null_mx("example.com");
 
-    let candidate = ["alice", "example.com"].join("@");
+    let candidate = ["user", "example.com"].join("@");
     app.post("/api/contact")
         .header("accept", "application/json")
         .json(serde_json::json!({ "email": candidate }))

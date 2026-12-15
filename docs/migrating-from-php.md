@@ -78,17 +78,21 @@ fn check(candidate: &str) -> bool {
 
 ## Deliberate differences from PHP
 
-The following three abilities are marked `diverged` in [`parity.toml`](../parity.toml):
+The following abilities are marked `diverged` in [the parity matrix](../parity.toml).
 
-1. **Bounded parser input and comment nesting (`parser.email_parts`, `parser.message_id_parts`):**
-   `EmailParser` and `MessageIdParser` reject inputs over 4,096 bytes (`InvalidReason::InputTooLong`) and comments nested deeper than 64 levels (`InvalidReason::CommentNestingTooDeep`) by default. Pass a custom `ParserLimits` when a larger budget is required.
-2. **Hardened DNS namespace and syntax policy (`validation.dns.reserved_and_local`):**
-   `DnsCheckValidation` strips trailing root dots and compares reserved and local suffixes case-insensitively both before and after UTS #46 normalization, and rejects malformed hosts (empty labels, whitespace, controls, bracketed IP literals) before calling the resolver. If you operate a trusted internal namespace and explicitly want DNS lookups on reserved suffixes, set `DnsCheckOptions::default().allow_reserved_domains(true)` or `EMAIL_VALIDATION_ALLOW_RESERVED_DOMAINS=true`.
-3. **Unicode version for spoof checks:**
-   `SpoofCheckValidation` uses `unicode-security` (whose Unicode version is exported as `SPOOF_UNICODE_VERSION`), whereas PHP uses the Unicode version built into its local `intl` / ICU library. Newly assigned code points or script-extension changes between Unicode releases can classify differently.
+| Ability | Rust behavior |
+| --- | --- |
+| `parser.email_parts` | `EmailParser` limits input to 4,096 bytes and comment nesting to 64 levels by default. Change these budgets with `ParserLimits`. |
+| `parser.message_id_parts` | `MessageIdParser` applies the configurable 4,096-byte input limit. |
+| `validation.spoof_check` | Classification uses the tables identified by `SPOOF_UNICODE_VERSION`. PHP uses the installed ICU tables, so classification may differ by version. Each Rust call returns fresh diagnostics. |
+| `validation.dns.mx_and_fallback` | DNS requires a nonempty local part and host separated by `@` and checks only the exact host by default. It requires an A, AAAA, or usable MX record and limits each validation to five seconds and eight query groups by default. Use `DnsCheckOptions::php_compat()` to enable bare hosts and parent-first lookup. |
+| `validation.dns.reserved_and_local` | DNS checks case, trailing dots, and UTS #46 spellings of local and reserved names, including `home.arpa` and its descendants. Use `.allow_reserved_domains(true)` or `EMAIL_VALIDATION_ALLOW_RESERVED_DOMAINS=true` to opt into reserved namespaces. Parsed IP addresses and malformed names remain blocked. |
+| `validation.multiple.allow_all_errors` | Each invocation computes fresh errors and warnings even if a previous invocation failed. |
+| `laravel.rule.filter` and `laravel.rule.filter_unicode` | Both filters reject CR, LF, and NUL in quoted pairs. |
+| `laravel.rule.combined` | All non-DNS modes must pass before DNS runs, regardless of the supplied order. The adapter rejects NUL. `EmailRule::from_modes` returns `RuleParseError` on an unknown mode. |
 
 ## Migration traps
 
-- **Unknown modes in `EmailRule::from_modes`:** Laravel PHP falls back to `RFCValidation` for unrecognized mode strings that are not class names. `EmailRule::from_modes` returns `Err(RuleParseError)` so typos fail loudly instead of silently weakening validation.
+- **Nullable input.** Use `Option<String>` for typed Laravel for Rust fields that accept null, or `Rules::nullable` for untyped validation. The default HTTP middleware can convert an empty string to null before the rule receives it.
 - **No implicit network DNS in core:** `DnsCheckValidation` requires an explicit resolver. In Laravel applications, register `EmailValidationServiceProvider` (with default `dns-hickory` feature enabled) or pass a custom resolver via `EmailRule::with_resolver`.
 - **Two reasons share code `137`:** Both `InvalidReason::ExpectingAtext` and `InvalidReason::ExpectingDomainLiteralClose` carry upstream code `137`. Match on enum variants rather than numeric codes when distinguishing errors.

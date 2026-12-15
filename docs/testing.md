@@ -40,7 +40,7 @@ async fn test_invite_mx_check() -> laravel::Result<()> {
     let fake = app.scope(|| async { testing::fake().await }).await?;
     fake.allow_mx("example.com", "mail.example.com");
 
-    let candidate = ["alice", "example.com"].join("@");
+    let candidate = ["user", "example.com"].join("@");
     app.post("/api/invites")
         .header("accept", "application/json")
         .json(serde_json::json!({ "email": candidate }))
@@ -56,7 +56,7 @@ async fn test_invite_mx_check() -> laravel::Result<()> {
 
 - `testing::fake()` returns an error outside `APP_ENV=testing`, preventing accidental test-double installation in production.
 - Each `Application` owns its own `EmailValidationService`, so parallel tests never interfere with each other.
-- Each handle carries a monotonic generation stamp: dropping a handle restores the previous resolver only if no newer fake replaced it, and a stale handle cannot mutate a newer fake.
+- Dropping the active handle clears the fake slot and restores the service's default resolver. Dropping an older handle leaves the active fake in place.
 
 ### Available fake helpers
 
@@ -92,7 +92,7 @@ fn test_core_dns() {
     );
 
     let validator = EmailValidator::new();
-    let candidate = ["alice", "example.com"].join("@");
+    let candidate = ["user", "example.com"].join("@");
     let outcome = validator.validate(&candidate, &DnsCheckValidation::new(resolver.clone()));
     assert!(outcome.is_valid());
     assert!(!resolver.queries().is_empty());

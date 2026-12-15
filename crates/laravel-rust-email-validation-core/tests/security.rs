@@ -3,14 +3,15 @@
 use std::{
     future::Future,
     task::{Context, Poll, Waker},
+    time::Duration,
 };
 
 use laravel_rust_email_validation_core::{
-    AsyncEmailValidation, DnsCheckOptions, DnsCheckValidation, EmailParser, EmailValidation, EmailValidator,
-    FilterEmailValidation, FilterUnicodeEmailValidation, InvalidReason, MessageIdParser, MultipleMode,
-    MultipleValidationWithAnd, ParserLimits, RfcValidation, SpoofCheckValidation, ValidationOutcome,
-    are_confusable, confusable_skeleton,
-    dns::{DnsQueryType, DnsRecord, FakeDnsResolver},
+    AsyncEmailValidation, DnsCheckOptions, DnsCheckValidation, DnsLookupStrategy, EmailParser,
+    EmailValidation, EmailValidator, FilterEmailValidation, FilterUnicodeEmailValidation, InvalidReason,
+    MessageIdParser, MultipleMode, MultipleValidationWithAnd, NoRfcWarningsValidation, ParserLimits,
+    RfcValidation, SpoofCheckValidation, ValidationOutcome, are_confusable, confusable_skeleton,
+    dns::{DnsLookupError, DnsQueryType, DnsRecord, FakeDnsResolver},
 };
 
 fn assert_reason(outcome: &ValidationOutcome, reason: InvalidReason) {
@@ -89,6 +90,10 @@ fn reserved_dns_is_blocked_before_any_queries() {
         "user@sub。test",
         "user@sub.ＴＥＳＴ",
         "user@sub.ＬＯＣＡＬＨＯＳＴ｡",
+        "user@home.arpa",
+        "user@sub.home.arpa",
+        "user@sub.HOME.ARPA.",
+        "user@sub。home。arpa",
     ] {
         assert_reason(&validation.validate(input), InvalidReason::LocalOrReservedDomain);
         assert!(fake.queries().is_empty(), "{input}");
@@ -102,6 +107,7 @@ fn explicit_dns_opt_in_allows_reserved_names() {
         ("user@sub.LOCALHOST", "sub.localhost"),
         ("user@sub.test.", "sub.test"),
         ("user@localhost.", "localhost"),
+        ("user@sub.home.arpa", "sub.home.arpa"),
     ] {
         let mut fake = FakeDnsResolver::default();
         fake.insert(host, DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
@@ -150,15 +156,15 @@ fn malformed_dns_names_are_never_queried() {
 fn idn_dns_uses_ascii_and_checks_punycode_octets() {
     let mut fake = FakeDnsResolver::default();
     fake.insert(
-        "xn--mller-kva.com",
+        "xn--mlaut-jva.com",
         DnsQueryType::AAndMx,
         Ok(vec![DnsRecord::Mx("mail.example.com".into())]),
     );
     let validation = DnsCheckValidation::new(fake.clone());
-    assert!(validation.validate("user@müller.com").is_valid());
+    assert!(validation.validate("user@ümlaut.com").is_valid());
     let queries = fake.queries();
     assert_eq!(queries.len(), 2);
-    assert!(queries.iter().all(|query| query.host == "xn--mller-kva.com"));
+    assert!(queries.iter().all(|query| query.host == "xn--mlaut-jva.com"));
 
     let fits = format!("a@{}.com", "ü".repeat(57));
     let overflows = format!("a@{}.com", "ü".repeat(58));
@@ -173,24 +179,24 @@ fn idn_dns_uses_ascii_and_checks_punycode_octets() {
 
 #[test]
 fn confusable_comparison_detects_mixed_and_single_script_lookalikes() {
-    assert_eq!(confusable_skeleton("pаypal"), confusable_skeleton("paypal"));
+    assert_eq!(confusable_skeleton("brаnd"), confusable_skeleton("brand"));
     assert!(are_confusable("rn", "m"));
     assert!(are_confusable("é", "e\u{301}"));
     assert!(!are_confusable("apple", "orange"));
-    assert!(!SpoofCheckValidation.validate("pаypal@example.com").is_valid());
+    assert!(!SpoofCheckValidation.validate("brаnd@example.com").is_valid());
 }
 
 #[test]
 fn php_filter_distinguishes_unicode_letters_and_marks() {
-    assert!(!FilterEmailValidation.validate("müller@example.com").is_valid());
+    assert!(!FilterEmailValidation.validate("ümlaut@example.com").is_valid());
     assert!(
         FilterUnicodeEmailValidation
-            .validate("müller@example.com")
+            .validate("ümlaut@example.com")
             .is_valid()
     );
     assert!(
         !FilterUnicodeEmailValidation
-            .validate("mu\u{308}ller@example.com")
+            .validate("u\u{308}mlaut@example.com")
             .is_valid()
     );
     let fits = format!("{}@example.com", "ü".repeat(64));
@@ -256,11 +262,286 @@ fn async_composite_matches_sync_dns_order_and_short_circuit() {
             .iter()
             .map(|query| (query.host.as_str(), query.query_type.name()))
             .collect::<Vec<_>>(),
-        [
-            ("example.com", "A+MX"),
-            ("example.com", "AAAA"),
-            ("inner.example.com", "A+MX"),
-            ("inner.example.com", "AAAA"),
-        ]
+        [("inner.example.com", "A+MX"), ("inner.example.com", "AAAA"),]
     );
+}
+
+#[test]
+fn dns_requires_separator_and_both_mailbox_parts_by_default() {
+    let mut fake = FakeDnsResolver::default();
+    fake.insert("member.account", DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
+    let validation = DnsCheckValidation::new(fake.clone());
+    for (input, reason) in [
+        ("member.account", InvalidReason::NoLocalPart),
+        ("localhost", InvalidReason::NoLocalPart),
+        ("@example.com", InvalidReason::NoLocalPart),
+        ("user@", InvalidReason::NoDomainPart),
+    ] {
+        assert_reason(&validation.validate(input), reason);
+    }
+    assert!(fake.queries().is_empty());
+
+    let compat = DnsCheckValidation::with_options(fake.clone(), DnsCheckOptions::php_compat());
+    assert_reason(
+        &compat.validate("localhost"),
+        InvalidReason::LocalOrReservedDomain,
+    );
+    assert!(fake.queries().is_empty());
+    assert!(compat.validate("member.account").is_valid());
+    assert!(fake.queries().iter().all(|q| q.host == "member.account"));
+}
+
+#[test]
+fn dns_rejects_ip_addresses_even_in_php_compat_mode_with_reserved_opt_in() {
+    let fake = FakeDnsResolver::default();
+    let validation = DnsCheckValidation::with_options(
+        fake.clone(),
+        DnsCheckOptions::php_compat().allow_reserved_domains(true),
+    );
+    for host in [
+        "192.0.2.1",
+        "192.0.2.1.",
+        "192。0。2。1",
+        "２００.０.２.１",
+        "2001:db8::1",
+    ] {
+        assert_reason(&validation.validate(host), InvalidReason::NoDnsRecord);
+        assert_reason(
+            &validation.validate(&format!("user@{host}")),
+            InvalidReason::NoDnsRecord,
+        );
+    }
+    assert!(fake.queries().is_empty());
+}
+
+#[tokio::test]
+async fn exact_host_dns_does_not_use_a_positive_parent_in_sync_or_async_checks() {
+    for (answer, reason, query_count) in [
+        (
+            Ok(vec![DnsRecord::Mx(".".into())]),
+            InvalidReason::DomainAcceptsNoMail,
+            2,
+        ),
+        (Ok(vec![]), InvalidReason::NoDnsRecord, 2),
+        (
+            Err(DnsLookupError::LookupFailed),
+            InvalidReason::UnableToGetDnsRecord,
+            1,
+        ),
+    ] {
+        let mut fake = FakeDnsResolver::default();
+        fake.insert(
+            "example.com",
+            DnsQueryType::AAndMx,
+            Ok(vec![DnsRecord::Mx("mx.example.com".into())]),
+        );
+        fake.insert("sub.example.com", DnsQueryType::AAndMx, answer);
+        let validation = DnsCheckValidation::new(fake.clone());
+        let input = "user@sub.example.com";
+        assert_reason(&validation.validate(input), reason.clone());
+        assert_reason(&validation.validate_async(input).await, reason);
+        let queries = fake.queries();
+        assert_eq!(queries.len(), query_count * 2);
+        assert!(queries.iter().all(|q| q.host == "sub.example.com"));
+
+        let parent_first = DnsCheckValidation::with_options(
+            fake.clone(),
+            DnsCheckOptions::default().with_lookup_strategy(DnsLookupStrategy::ParentFirst),
+        );
+        assert!(parent_first.validate(input).is_valid());
+        assert_eq!(fake.queries()[queries.len()].host, "example.com");
+    }
+}
+
+#[tokio::test]
+async fn parent_walk_counts_each_query_group_against_one_budget() {
+    let options = DnsCheckOptions::php_compat().with_max_queries(3);
+    let fake = FakeDnsResolver::default();
+    let validation = DnsCheckValidation::with_options(fake.clone(), options);
+    let input = "user@deep.sub.zone.example.com";
+    for outcome in [validation.validate(input), validation.validate_async(input).await] {
+        assert_reason(&outcome, InvalidReason::UnableToGetDnsRecord);
+    }
+    let queries = fake.queries();
+    assert_eq!(queries.len(), 6);
+    for query_groups in queries.as_chunks::<3>().0 {
+        let observed = query_groups.each_ref().map(|q| (q.host.as_str(), q.query_type));
+        assert_eq!(
+            observed,
+            [
+                ("example.com", DnsQueryType::AAndMx),
+                ("example.com", DnsQueryType::Aaaa),
+                ("zone.example.com", DnsQueryType::AAndMx),
+            ]
+        );
+    }
+}
+
+#[test]
+fn zero_dns_deadline_prevents_even_the_first_query() {
+    let fake = FakeDnsResolver::default();
+    let validation = DnsCheckValidation::with_options(
+        fake.clone(),
+        DnsCheckOptions::default().with_overall_timeout(Duration::ZERO),
+    );
+    assert_reason(
+        &validation.validate("user@example.com"),
+        InvalidReason::UnableToGetDnsRecord,
+    );
+    assert!(fake.queries().is_empty());
+}
+
+#[cfg(feature = "dns-hickory")]
+#[tokio::test(start_paused = true)]
+async fn async_dns_deadline_interrupts_a_stalled_lookup() {
+    use laravel_rust_email_validation_core::{AsyncDnsResolver, dns::DnsLookupFuture};
+    struct StalledResolver;
+
+    impl AsyncDnsResolver for StalledResolver {
+        fn lookup_async<'a>(&'a self, _: &'a str, query: DnsQueryType) -> DnsLookupFuture<'a> {
+            Box::pin(async move {
+                match query {
+                    DnsQueryType::AAndMx => {
+                        tokio::time::sleep(Duration::from_secs(3)).await;
+                        Ok(vec![DnsRecord::A])
+                    }
+                    _ => std::future::pending().await,
+                }
+            })
+        }
+    }
+
+    let timeout = Duration::from_secs(5);
+    let validation = DnsCheckValidation::with_options(
+        StalledResolver,
+        DnsCheckOptions::default().with_overall_timeout(timeout),
+    );
+    let started = tokio::time::Instant::now();
+    assert_reason(
+        &validation.validate_async("user@example.com").await,
+        InvalidReason::UnableToGetDnsRecord,
+    );
+    assert_eq!(started.elapsed(), timeout);
+}
+
+#[test]
+fn unrelated_dns_records_do_not_establish_a_mail_route() {
+    let mut fake = FakeDnsResolver::default();
+    fake.insert("example.com", DnsQueryType::AAndMx, Ok(vec![DnsRecord::Other]));
+    assert_reason(
+        &DnsCheckValidation::new(fake).validate("user@example.com"),
+        InvalidReason::NoDnsRecord,
+    );
+}
+
+#[test]
+fn escaped_controls_are_rejected_by_native_filters_but_rfc_retains_warning_behavior() {
+    for ch in ['\r', '\n', '\0'] {
+        let input = format!("\"user\\{ch}member\"@example.com");
+        assert_reason(
+            &FilterEmailValidation.validate(&input),
+            InvalidReason::FilterInvalid,
+        );
+        assert_reason(
+            &FilterUnicodeEmailValidation.validate(&input),
+            InvalidReason::FilterInvalid,
+        );
+        let rfc = RfcValidation::default().validate(&input);
+        assert!(rfc.is_valid());
+        assert!(rfc.has_warnings());
+        assert_reason(
+            &NoRfcWarningsValidation::default().validate(&input),
+            InvalidReason::RfcWarnings,
+        );
+    }
+}
+
+#[test]
+fn syntax_spoof_and_dns_treat_unicode_controls_and_alabels_differently() {
+    let mut fake = FakeDnsResolver::default();
+    fake.insert("example.com", DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
+    let unicode_host = "brаnd.com";
+    let ascii_host =
+        idna::domain_to_ascii(unicode_host).unwrap_or_else(|error| panic!("unexpected IDNA error: {error}"));
+    fake.insert(&ascii_host, DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
+    let dns = DnsCheckValidation::new(fake.clone());
+    let rfc = RfcValidation::default();
+
+    for ch in ['\u{200B}', '\u{FE0F}', '\u{202E}'] {
+        let mapped = ch == '\u{FE0F}';
+        let input = format!("u{ch}ser@example.com");
+        assert_eq!(
+            rfc.validate(&input).is_valid(),
+            mapped,
+            "local U+{:04X}",
+            ch as u32
+        );
+        assert!(SpoofCheckValidation.validate(&input).is_valid());
+        assert!(dns.validate(&input).is_valid());
+
+        let domain = format!("user@exam{ch}ple.com");
+        assert_eq!(
+            rfc.validate(&domain).is_valid(),
+            mapped,
+            "domain U+{:04X}",
+            ch as u32
+        );
+        assert!(SpoofCheckValidation.validate(&domain).is_valid());
+        let before = fake.queries().len();
+        assert_eq!(dns.validate(&domain).is_valid(), mapped);
+        assert_eq!(fake.queries().len() - before, if mapped { 2 } else { 0 });
+    }
+
+    let before = fake.queries().len();
+    for (host, spoof_valid) in [(unicode_host, false), (&ascii_host, true)] {
+        let input = format!("user@{host}");
+        assert!(rfc.validate(&input).is_valid());
+        assert_eq!(SpoofCheckValidation.validate(&input).is_valid(), spoof_valid);
+        assert!(dns.validate(&input).is_valid());
+    }
+    let queries = fake.queries();
+    assert_eq!(queries.len() - before, 4);
+    assert!(queries[before..].iter().all(|q| q.host == ascii_host));
+}
+
+#[test]
+fn reused_strategies_return_fresh_errors_and_warnings() {
+    let mut fake = FakeDnsResolver::default();
+    fake.insert(
+        "example.org",
+        DnsQueryType::AAndMx,
+        Ok(vec![DnsRecord::Mx(".".into())]),
+    );
+    fake.insert("example.com", DnsQueryType::AAndMx, Ok(vec![DnsRecord::A]));
+    let strategies: [(Box<dyn EmailValidation>, &str); 5] = [
+        (Box::new(RfcValidation::default()), "user..member@example.com"),
+        (
+            Box::new(NoRfcWarningsValidation::default()),
+            "\"user\"@example.com",
+        ),
+        (Box::new(SpoofCheckValidation), "brаnd@example.com"),
+        (Box::new(DnsCheckValidation::new(fake)), "user@example.org"),
+        (
+            Box::new(
+                MultipleValidationWithAnd::try_new(
+                    vec![
+                        Box::new(RfcValidation::default()) as Box<dyn EmailValidation>,
+                        Box::new(SpoofCheckValidation),
+                    ],
+                    MultipleMode::AllowAllErrors,
+                )
+                .unwrap_or_else(|error| panic!("invalid strategies: {error}")),
+            ),
+            "\"brаnd\"@example.com",
+        ),
+    ];
+    for (strategy, invalid) in strategies {
+        let first = strategy.validate(invalid);
+        assert!(!first.is_valid(), "{invalid}");
+        assert!(first.error().is_some(), "{invalid}");
+        let reused = strategy.validate("user@example.com");
+        assert!(reused.is_valid(), "{invalid}");
+        assert!(reused.error().is_none(), "{invalid}");
+        assert!(reused.warnings().is_empty(), "{invalid}");
+    }
 }

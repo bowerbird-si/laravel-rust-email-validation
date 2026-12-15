@@ -2,8 +2,8 @@
     "generated_by": {
         "generator": "conformance/php/generate.php",
         "php": "8.5.12",
-        "icu": "72.1",
-        "unicode": "15.0",
+        "icu": "76.1",
+        "unicode": "16.0",
         "packages": {
             "brick/math": "1.0.0",
             "carbonphp/carbon-doctrine-types": "3.2.1",

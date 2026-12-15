@@ -5,7 +5,7 @@
       "id": "laravel-default-valid",
       "fn": "laravel_email_rule",
       "modes": [],
-      "value": "alice@example.com"
+      "value": "user@example.com"
     },
     {
       "id": "laravel-default-invalid-syntax",
@@ -17,7 +17,7 @@
       "id": "laravel-default-allows-warning",
       "fn": "laravel_email_rule",
       "modes": [],
-      "value": "\"alice\"@example.com"
+      "value": "\"user\"@example.com"
     },
     {
       "id": "laravel-default-rejects-over-254",
@@ -35,7 +35,7 @@
       "id": "laravel-default-rejects-lf-in-fws",
       "fn": "laravel_email_rule",
       "modes": [],
-      "value": "alice\n@example.com"
+      "value": "user\n@example.com"
     },
     {
       "id": "laravel-default-rejects-int",
@@ -49,7 +49,7 @@
       "modes": [
         "rfc"
       ],
-      "value": "alice@example.com"
+      "value": "user@example.com"
     },
     {
       "id": "laravel-strict-valid",
@@ -57,7 +57,7 @@
       "modes": [
         "strict"
       ],
-      "value": "alice@example.com"
+      "value": "user@example.com"
     },
     {
       "id": "laravel-strict-rejects-warning",
@@ -65,7 +65,7 @@
       "modes": [
         "strict"
       ],
-      "value": "alice@localhost"
+      "value": "user@localhost"
     },
     {
       "id": "laravel-strict-rejects-quoted",
@@ -73,7 +73,7 @@
       "modes": [
         "strict"
       ],
-      "value": "\"alice\"@example.com"
+      "value": "\"user\"@example.com"
     },
     {
       "id": "laravel-spoof-valid",
@@ -81,7 +81,7 @@
       "modes": [
         "spoof"
       ],
-      "value": "alice@example.com"
+      "value": "user@example.com"
     },
     {
       "id": "laravel-spoof-rejects-mixed-script",
@@ -89,7 +89,7 @@
       "modes": [
         "spoof"
       ],
-      "value": "pаypal@example.com"
+      "value": "brаnd@example.com"
     },
     {
       "id": "laravel-filter-valid-simple",
@@ -97,7 +97,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice@example.com"
+      "value": "user@example.com"
     },
     {
       "id": "laravel-filter-valid-plus-subdomain",
@@ -105,7 +105,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice+tag@mail.example.org"
+      "value": "user+tag@mail.example.org"
     },
     {
       "id": "laravel-filter-valid-quoted-dot",
@@ -113,7 +113,7 @@
       "modes": [
         "filter"
       ],
-      "value": "\"alice..bob\"@example.com"
+      "value": "\"user..member\"@example.com"
     },
     {
       "id": "laravel-filter-valid-quoted-escaped-space",
@@ -121,7 +121,7 @@
       "modes": [
         "filter"
       ],
-      "value": "\"alice\\ bob\"@example.com"
+      "value": "\"user\\ member\"@example.com"
     },
     {
       "id": "laravel-filter-rejects-quoted-unescaped-space",
@@ -129,7 +129,7 @@
       "modes": [
         "filter"
       ],
-      "value": "\"alice bob\"@example.com"
+      "value": "\"user member\"@example.com"
     },
     {
       "id": "laravel-filter-valid-ipv4-literal",
@@ -137,7 +137,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice@[192.0.2.1]"
+      "value": "user@[192.0.2.1]"
     },
     {
       "id": "laravel-filter-valid-ipv6-literal",
@@ -145,7 +145,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice@[IPv6:2001:db8::1]"
+      "value": "user@[IPv6:2001:db8::1]"
     },
     {
       "id": "laravel-filter-rejects-no-tld",
@@ -153,7 +153,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice@localhost"
+      "value": "user@localhost"
     },
     {
       "id": "laravel-filter-rejects-numeric-tld",
@@ -161,7 +161,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice@192.0.2.1"
+      "value": "user@192.0.2.1"
     },
     {
       "id": "laravel-filter-rejects-comment",
@@ -169,7 +169,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice(comment)@example.com"
+      "value": "user(comment)@example.com"
     },
     {
       "id": "laravel-filter-rejects-unicode-local",
@@ -177,7 +177,7 @@
       "modes": [
         "filter"
       ],
-      "value": "müller@example.com"
+      "value": "ümlaut@example.com"
     },
     {
       "id": "laravel-filter-rejects-unicode-domain",
@@ -185,7 +185,7 @@
       "modes": [
         "filter"
       ],
-      "value": "alice@möller.example"
+      "value": "user@dömain.example"
     },
     {
       "id": "laravel-filter-rejects-local-65",
@@ -201,7 +201,7 @@
       "modes": [
         "filter_unicode"
       ],
-      "value": "alice@example.com"
+      "value": "user@example.com"
     },
     {
       "id": "laravel-filter-unicode-valid-utf8-local",
@@ -209,7 +209,7 @@
       "modes": [
         "filter_unicode"
       ],
-      "value": "müller@example.com"
+      "value": "ümlaut@example.com"
     },
     {
       "id": "laravel-filter-unicode-valid-cyrillic-local",
@@ -225,7 +225,7 @@
       "modes": [
         "filter_unicode"
       ],
-      "value": "\"müller name\"@example.com"
+      "value": "\"ümlaut name\"@example.com"
     },
     {
       "id": "laravel-filter-unicode-rejects-utf8-domain",
@@ -233,7 +233,7 @@
       "modes": [
         "filter_unicode"
       ],
-      "value": "müller@möller.example"
+      "value": "ümlaut@dömain.example"
     },
     {
       "id": "laravel-filter-unicode-rejects-no-tld",
@@ -241,7 +241,7 @@
       "modes": [
         "filter_unicode"
       ],
-      "value": "müller@localhost"
+      "value": "ümlaut@localhost"
     },
     {
       "id": "laravel-filter-unicode-rejects-local-65-bytes",
@@ -258,7 +258,7 @@
         "rfc",
         "dns"
       ],
-      "value": "alice@example.com",
+      "value": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -278,7 +278,7 @@
         "rfc",
         "dns"
       ],
-      "value": "alice@example.com",
+      "value": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -301,7 +301,7 @@
         "spoof",
         "filter"
       ],
-      "value": "alice@example.com",
+      "value": "user@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -324,7 +324,7 @@
         "spoof",
         "filter_unicode"
       ],
-      "value": "pаypal@example.com",
+      "value": "brаnd@example.com",
       "zones": {
         "example.com": {
           "a_mx": [
@@ -336,6 +336,64 @@
           ]
         }
       }
+    },
+    {
+      "id": "laravel-default-missing-field",
+      "fn": "laravel_email_rule",
+      "modes": [],
+      "missing": true,
+      "value": null
+    },
+    {
+      "id": "laravel-default-empty-string",
+      "fn": "laravel_email_rule",
+      "modes": [],
+      "value": ""
+    },
+    {
+      "id": "laravel-default-rejects-null",
+      "fn": "laravel_email_rule",
+      "modes": [],
+      "value": null
+    },
+    {
+      "id": "laravel-nullable-accepts-null",
+      "fn": "laravel_email_rule",
+      "modes": [],
+      "nullable": true,
+      "value": null
+    },
+    {
+      "id": "laravel-filter-rejects-ipv6-single-group-compression",
+      "fn": "laravel_email_rule",
+      "modes": [
+        "filter"
+      ],
+      "value": "user@[IPv6:2001:db8:1:2:3:4:5::]"
+    },
+    {
+      "id": "laravel-filter-valid-ipv6-two-group-compression",
+      "fn": "laravel_email_rule",
+      "modes": [
+        "filter"
+      ],
+      "value": "user@[IPv6:2001:db8:1:2:3:4::]"
+    },
+    {
+      "id": "laravel-filter-unicode-valid-quoted-kelvin",
+      "fn": "laravel_email_rule",
+      "modes": [
+        "filter_unicode"
+      ],
+      "value": "\"user\\K\"@example.com"
+    },
+    {
+      "id": "laravel-filter-unicode-valid-quoted-long-s",
+      "fn": "laravel_email_rule",
+      "modes": [
+        "filter_unicode"
+      ],
+      "value": "\"user\\ſ\"@example.com"
     }
   ]
 }

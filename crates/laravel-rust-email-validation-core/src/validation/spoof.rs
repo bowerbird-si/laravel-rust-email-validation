@@ -56,7 +56,7 @@ pub fn confusable_skeleton(input: &str) -> String {
 ///
 /// ```
 /// use laravel_rust_email_validation_core::are_confusable;
-/// assert!(are_confusable("pаypal", "paypal"));
+/// assert!(are_confusable("brаnd", "brand"));
 /// ```
 pub fn are_confusable(a: &str, b: &str) -> bool {
     unicode_security::skeleton(a).eq(unicode_security::skeleton(b))

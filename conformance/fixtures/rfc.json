@@ -2,8 +2,8 @@
     "generated_by": {
         "generator": "conformance/php/generate.php",
         "php": "8.5.12",
-        "icu": "72.1",
-        "unicode": "15.0",
+        "icu": "76.1",
+        "unicode": "16.0",
         "packages": {
             "brick/math": "1.0.0",
             "carbonphp/carbon-doctrine-types": "3.2.1",
@@ -51,7 +51,7 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "example.com"
             }
         },
@@ -62,7 +62,7 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "mail.example.org"
             }
         },
@@ -73,7 +73,7 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "alice.123",
+                "local_part": "user.123",
                 "domain_part": "example.com"
             }
         },
@@ -84,7 +84,7 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "alice+tag",
+                "local_part": "user+tag",
                 "domain_part": "example.com"
             }
         },
@@ -106,7 +106,7 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "sub-domain.example.com"
             }
         },
@@ -124,7 +124,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "localhost"
             }
         },
@@ -135,7 +135,7 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "192.0.2.1"
             }
         },
@@ -146,8 +146,8 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "müller",
-                "domain_part": "möller.example"
+                "local_part": "ümlaut",
+                "domain_part": "dömain.example"
             }
         },
         {
@@ -457,7 +457,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice(comment)",
+                "local_part": "user(comment)",
                 "domain_part": "example.com"
             }
         },
@@ -481,7 +481,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice((nested))",
+                "local_part": "user((nested))",
                 "domain_part": "example.com"
             }
         },
@@ -511,7 +511,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice(a\\ b)",
+                "local_part": "user(a\\ b)",
                 "domain_part": "example.com"
             }
         },
@@ -535,7 +535,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "(comment).example.com"
             }
         },
@@ -553,7 +553,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "sub(comment).example.com"
             }
         },
@@ -571,7 +571,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice ",
+                "local_part": "user ",
                 "domain_part": "example.com"
             }
         },
@@ -598,7 +598,7 @@
                     "code": 137,
                     "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:   in char  "
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -622,7 +622,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice\r\n ",
+                "local_part": "user\r\n ",
                 "domain_part": "example.com"
             }
         },
@@ -649,7 +649,7 @@
                     "code": 137,
                     "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: \r\n in char \r\n"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -673,7 +673,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[192.0.2.1]"
             }
         },
@@ -697,7 +697,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:0db8:0000:0000:0000:0000:0000:0001]"
             }
         },
@@ -721,7 +721,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:db8:1ff::a0b:dbd0]"
             }
         },
@@ -751,7 +751,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:::1]"
             }
         },
@@ -775,7 +775,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:db8::192.0.2.1]"
             }
         },
@@ -805,7 +805,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:db8::gggg]"
             }
         },
@@ -835,7 +835,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001::db8::1]"
             }
         },
@@ -865,7 +865,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:db8:1]"
             }
         },
@@ -895,7 +895,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:db8:1:2:3::4:5]"
             }
         },
@@ -925,7 +925,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:db8:1:2:3:4::5:6]"
             }
         },
@@ -955,7 +955,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[IPv6:2001:db8:1:2:3:4:5:]"
             }
         },
@@ -985,7 +985,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[:2001:db8::1]"
             }
         },
@@ -1009,7 +1009,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[example]"
             }
         },
@@ -1039,7 +1039,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[ 192.0.2.1]"
             }
         },
@@ -1069,7 +1069,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "[\n192.0.2.1]"
             }
         },
@@ -1109,7 +1109,7 @@
                 "has_warnings": false,
                 "warnings": [],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
             }
         },
@@ -1129,7 +1129,7 @@
                     "code": 245,
                     "description": "Domain \"label\" is longer than 63 characters in char ."
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1149,7 +1149,7 @@
                     "code": 245,
                     "description": "Domain \"label\" is longer than 63 characters in char ."
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1169,7 +1169,7 @@
                     "code": 245,
                     "description": "Domain \"label\" is longer than 63 characters in char ."
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1662,7 +1662,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "(comment)alice",
+                "local_part": "(comment)user",
                 "domain_part": "example.com"
             }
         },
@@ -1822,7 +1822,7 @@
                     "code": 131,
                     "description": "No domain part found in char "
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1842,7 +1842,7 @@
                     "code": 131,
                     "description": "No domain part found in char  "
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1862,7 +1862,7 @@
                     "code": 128,
                     "description": "@ found after another @ in char @"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1882,7 +1882,7 @@
                     "code": 141,
                     "description": "Starts with a DOT in char ."
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1902,7 +1902,7 @@
                     "code": 142,
                     "description": "Dot at the end in char "
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "example.com."
             }
         },
@@ -1922,7 +1922,7 @@
                     "code": 132,
                     "description": "Concecutive DOT found in char ."
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1942,7 +1942,7 @@
                     "code": 144,
                     "description": "S_HYPHEN found in domain in char -"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1962,7 +1962,7 @@
                     "code": 144,
                     "description": "S_HYPHEN found in domain in char -"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -1982,7 +1982,7 @@
                     "code": 144,
                     "description": "S_HYPHEN found in domain in char -"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "example.com-"
             }
         },
@@ -2002,7 +2002,7 @@
                     "code": 1,
                     "description": "Character not allowed in char /"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2022,7 +2022,7 @@
                     "code": 1,
                     "description": "Character not allowed in char \\"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2042,7 +2042,7 @@
                     "code": 137,
                     "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain: , in char ,"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2069,7 +2069,7 @@
                     "code": 137,
                     "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:   in char  "
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2096,7 +2096,7 @@
                     "code": 137,
                     "description": "Expecting ATEXT (Printable US-ASCII). Extended: Invalid token in domain:   in char  "
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2116,7 +2116,7 @@
                     "code": 146,
                     "description": "No closing comment token found in char ("
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2136,7 +2136,7 @@
                     "code": 152,
                     "description": "Missing opening comment parentheses - https://tools.ietf.org/html/rfc5322#section-3.2.2 in char )"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2163,7 +2163,7 @@
                     "code": 137,
                     "description": "Expecting ATEXT (Printable US-ASCII). Extended: DOT not found near CLOSEPARENTHESIS in char )"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2190,7 +2190,7 @@
                     "code": 137,
                     "description": "Closing bracket ']' for domain literal not found in char ["
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2217,7 +2217,7 @@
                     "code": 129,
                     "description": "Expecting DTEXT in char ["
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2244,7 +2244,7 @@
                     "code": 129,
                     "description": "Expecting DTEXT in char \u0000"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2271,7 +2271,7 @@
                     "code": 150,
                     "description": "Missing LF after CR in char ["
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2304,7 +2304,7 @@
                     "code": 201,
                     "description": "Unusual element found, wourld render invalid in majority of cases. Element found: \\ in char \\"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2337,7 +2337,7 @@
                     "code": 137,
                     "description": "Expecting ATEXT (Printable US-ASCII). Extended: Unexpected data after domain literal in char extra"
                 },
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": ""
             }
         },
@@ -2361,7 +2361,7 @@
                     }
                 ],
                 "error": null,
-                "local_part": "alice",
+                "local_part": "user",
                 "domain_part": "sub[192.0.2.1]"
             }
         }
