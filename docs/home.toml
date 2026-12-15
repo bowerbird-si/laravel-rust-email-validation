@@ -1,0 +1,96 @@
+tagline = "Rust port of egulias/email-validator: RFC email, DNS, and Unicode spoof validation for Laravel for Rust."
+lead = "Validates email addresses with RFC 5321/5322/6531 syntax parsing, strict no-warnings checks, Message-ID parsing, UTS #39 Unicode spoof detection, PHP-compatible filter checks, and trait-based DNS MX/A/AAAA validation. Ships a framework-free core crate, a Laravel for Rust 0.3 rule adapter, and an offline testing fake verified against 245 PHP 8.5 fixtures."
+install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-email-validation laravel-rust-email-validation"
+
+[[feature]]
+title = "Bounded linear-time parser"
+text = "Zero-regex, non-recursive lexer and parser with configurable byte and comment-depth limits and libFuzzer coverage."
+
+[[feature]]
+title = "All six upstream strategies"
+text = "Supports RfcValidation, NoRfcWarningsValidation, MessageIdValidation, SpoofCheckValidation, DnsCheckValidation, and MultipleValidationWithAnd."
+
+[[feature]]
+title = "Laravel email rule mapping"
+text = "EmailRule maps email:rfc,strict,dns,spoof,filter,filter_unicode and fluent Rule::email() builders with 254-byte and CR/LF pre-checks."
+
+[[feature]]
+title = "UTS #39 spoof and confusable checks"
+text = "Detects mixed-script spoofing matching PHP intl Spoofchecker and provides confusable skeleton helpers backed by unicode-security."
+
+[[feature]]
+title = "Hardened trait-based DNS checks"
+text = "Blocks reserved and local suffixes case-insensitively before any query, handles Null MX and IDN punycode, and enforces finite resolver timeouts."
+
+[[feature]]
+title = "Offline testing fake"
+text = "testing::fake() and FakeDnsResolver test MX, Null MX, A/AAAA fallback, and error paths with zero network lookups."
+
+[[example]]
+title = "Validate HTTP input with EmailRule"
+text = "Register EmailValidationServiceProvider and apply EmailRule to a Laravel for Rust request struct."
+lang = "rust"
+code = """
+use laravel::validation::Valid;
+use laravel_rust_email_validation::EmailRule;
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct Register {
+    #[validate(required, EmailRule::new().rfc().strict().prevent_spoofing())]
+    pub email: String,
+}
+
+pub async fn store(Valid(form): Valid<Register>) -> String {
+    format!("Accepted {}", form.email)
+}
+"""
+
+[[example]]
+title = "Validate directly with the core crate"
+text = "Compose RFC, strict, and spoof strategies outside a Laravel application."
+lang = "rust"
+code = """
+use laravel_rust_email_validation_core::{
+    EmailValidation, EmailValidator, MultipleMode, MultipleValidationWithAnd,
+    NoRfcWarningsValidation, SpoofCheckValidation,
+};
+
+fn is_clean_email(candidate: &str) -> bool {
+    let validations: Vec<Box<dyn EmailValidation>> = vec![
+        Box::new(NoRfcWarningsValidation::default()),
+        Box::new(SpoofCheckValidation),
+    ];
+    let Ok(checks) = MultipleValidationWithAnd::try_new(validations, MultipleMode::StopOnError)
+    else {
+        return false;
+    };
+    EmailValidator::new().validate(candidate, &checks).is_valid()
+}
+"""
+
+[[example]]
+title = "Test DNS validation offline"
+text = "Use testing::fake() inside APP_ENV=testing to stub MX and Null MX answers with zero network calls."
+lang = "rust"
+code = """
+use laravel::Application;
+use laravel::testing::MakesHttpRequests;
+use laravel_rust_email_validation::testing;
+
+async fn rejects_null_mx(app: Application) -> laravel::Result<()> {
+    app.boot().await?;
+    let fake = app.scope(|| async { testing::fake().await }).await?;
+    fake.null_mx("example.com");
+
+    let candidate = ["alice", "example.com"].join("@");
+    app.post("/api/register")
+        .header("accept", "application/json")
+        .json(serde_json::json!({ "email": candidate }))
+        .await
+        .assert_unprocessable();
+
+    fake.assert_queried("example.com");
+    Ok(())
+}
+"""

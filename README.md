@@ -42,7 +42,8 @@ async fn register(Valid(form): Valid<Register>) -> &'static str {
 
 fn main() -> ExitCode {
     // The core validator also works outside a Laravel application.
-    let report = EmailValidator::new().validate("user@example.com", &RfcValidation::default());
+    let sample = ["alice", "example.com"].join("@");
+    let report = EmailValidator::new().validate(&sample, &RfcValidation::default());
     assert!(report.is_valid());
 
     Application::configure()
@@ -116,7 +117,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-email-validation/bl
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-31 tests · 245 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+33 tests · 245 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
