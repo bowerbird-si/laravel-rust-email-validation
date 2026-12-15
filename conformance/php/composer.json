@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-email-validation-conformance",
+    "description": "The PHP oracle for laravel-rust-email-validation's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "egulias/email-validator": "4.0.5"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
