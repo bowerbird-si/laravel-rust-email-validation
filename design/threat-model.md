@@ -51,3 +51,17 @@ build headers and addresses. RFC validation and parse-part extraction alone do n
 safe to interpolate. Diagnostic text can preserve raw input tokens, including controls or
 personal data. Applications should escape values for the output context and avoid collecting
 addresses in routine logs.
+
+## Laravel HTTP boundary
+
+The adapter rejects submitted strings over 254 bytes or containing CR or LF before running any
+strategy, including DNS. It checks the value Laravel passes to validation after input middleware.
+Applications that need to reject leading or trailing line breaks in the original submission can
+exclude that field from Laravel's `TrimStrings` middleware. Missing, null and empty values pass
+the email rule. Use Laravel's `required` rule when the field must be present.
+
+HTTP rejections use the configured field message. A requested DNS check without an available
+resolver yields HTTP 500 and logs a static category. Neither path emits core diagnostics or raw
+address tokens. The direct Rust API can return core diagnostics, so the same output handling
+rules apply to its reports. The provider initializes system DNS lazily and keeps it disabled in
+`APP_ENV=testing`. The app-scoped fake supplies in-memory records when installed.

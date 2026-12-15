@@ -33,7 +33,7 @@ count = 245
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
 # ---------------------------------------------------------------------------
@@ -267,35 +267,91 @@ core = false
 [[ability]]
 id = "laravel.rule.rfc_and_strict"
 upstream = "Laravel email, email:rfc, and email:strict rule (including 254-byte and CR/LF pre-checks)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
+  "conformance/fixtures/laravel_email_rule.json#laravel-default-valid",
+  "conformance/fixtures/laravel_email_rule.json#laravel-default-invalid-syntax",
+  "conformance/fixtures/laravel_email_rule.json#laravel-default-allows-warning",
+  "conformance/fixtures/laravel_email_rule.json#laravel-default-rejects-over-254",
+  "conformance/fixtures/laravel_email_rule.json#laravel-default-rejects-crlf-in-quoted",
+  "conformance/fixtures/laravel_email_rule.json#laravel-default-rejects-lf-in-fws",
+  "conformance/fixtures/laravel_email_rule.json#laravel-default-rejects-int",
+  "conformance/fixtures/laravel_email_rule.json#laravel-rfc-valid",
+  "conformance/fixtures/laravel_email_rule.json#laravel-strict-valid",
+  "conformance/fixtures/laravel_email_rule.json#laravel-strict-rejects-warning",
+  "conformance/fixtures/laravel_email_rule.json#laravel-strict-rejects-quoted",
+]
 core = true
 
 [[ability]]
 id = "laravel.rule.dns"
 upstream = "Laravel email:dns rule with pluggable/fake DNS resolver"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
+  "conformance/fixtures/laravel_email_rule.json#laravel-dns-valid-mx",
+  "conformance/fixtures/laravel_email_rule.json#laravel-dns-rejects-null-mx",
+]
 core = true
 
 [[ability]]
 id = "laravel.rule.spoof"
 upstream = "Laravel email:spoof rule"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
+  "conformance/fixtures/laravel_email_rule.json#laravel-spoof-valid",
+  "conformance/fixtures/laravel_email_rule.json#laravel-spoof-rejects-mixed-script",
+]
 core = true
 
 [[ability]]
 id = "laravel.rule.filter"
 upstream = "Laravel email:filter rule (FilterEmailValidation / FILTER_VALIDATE_EMAIL)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-simple",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-plus-subdomain",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-quoted-dot",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-quoted-escaped-space",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-rejects-quoted-unescaped-space",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-ipv4-literal",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-valid-ipv6-literal",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-rejects-no-tld",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-rejects-numeric-tld",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-rejects-comment",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-rejects-unicode-local",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-rejects-unicode-domain",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-rejects-local-65",
+]
 core = true
 
 [[ability]]
 id = "laravel.rule.filter_unicode"
 upstream = "Laravel email:filter_unicode rule (FilterEmailValidation::unicode / FILTER_FLAG_EMAIL_UNICODE)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-valid-ascii",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-valid-utf8-local",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-valid-cyrillic-local",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-rejects-quoted-unescaped-space",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-rejects-utf8-domain",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-rejects-no-tld",
+  "conformance/fixtures/laravel_email_rule.json#laravel-filter-unicode-rejects-local-65-bytes",
+]
 core = true
 
 [[ability]]
 id = "laravel.rule.combined"
 upstream = "Laravel email:rfc,strict,dns,spoof,filter,filter_unicode combined modes and Rule::email() builder"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation/tests/conformance.rs::laravel_email_rule_matches_all_php_fixtures",
+  "conformance/fixtures/laravel_email_rule.json#laravel-combined-all-valid",
+  "conformance/fixtures/laravel_email_rule.json#laravel-combined-rejects-spoof",
+  "crates/laravel-rust-email-validation/tests/adapter.rs::parsed_and_fluent_modes_are_ordered_and_deduplicated",
+]
 core = true

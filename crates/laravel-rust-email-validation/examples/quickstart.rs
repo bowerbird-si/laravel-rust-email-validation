@@ -1,8 +1,38 @@
-//! Quick start: the README shows this program, and CI builds and runs it.
+//! Validate registration input with Laravel's email rule.
 
-fn main() {
-    println!(
-        "laravel-rust-email-validation {}",
-        laravel_rust_email_validation::version()
-    );
+use std::process::ExitCode;
+
+use laravel::{Application, validation::Valid};
+use laravel_rust_email_validation::{
+    EmailRule, EmailValidationServiceProvider, EmailValidator, RfcValidation,
+};
+
+#[laravel::input]
+#[validate(anyone)]
+struct Register {
+    #[validate(required, EmailRule::new().rfc().prevent_spoofing())]
+    email: String,
+}
+
+async fn register(Valid(form): Valid<Register>) -> &'static str {
+    // Use form.email when creating the account.
+    let _address = form.email;
+    "Registration email accepted"
+}
+
+fn main() -> ExitCode {
+    // The core validator also works outside a Laravel application.
+    let report = EmailValidator::new().validate("user@example.com", &RfcValidation::default());
+    assert!(report.is_valid());
+
+    Application::configure()
+        .with_providers(|providers| {
+            providers.add(EmailValidationServiceProvider::new());
+        })
+        .with_routing(|routing, _| {
+            routing.api(|router| {
+                router.post("/register", register);
+            });
+        })
+        .run()
 }

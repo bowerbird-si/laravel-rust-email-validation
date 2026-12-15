@@ -8,6 +8,21 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+mod config;
+mod provider;
+mod rule;
+mod service;
+pub mod testing;
+
+pub use config::{ConfigError, DEFAULT_VALIDATION_MESSAGE, EmailValidationConfig};
+pub use laravel_rust_email_validation_core::dns::{
+    DnsLookupError, DnsLookupFuture, DnsQuery, DnsQueryType, DnsRecord, FakeDnsResolver,
+};
+pub use laravel_rust_email_validation_core::*;
+pub use provider::EmailValidationServiceProvider;
+pub use rule::{EmailMode, EmailRule, RuleParseError};
+pub use service::EmailValidationService;
+
 /// The version of this crate.
 ///
 /// ```
