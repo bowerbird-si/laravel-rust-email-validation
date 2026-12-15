@@ -14,14 +14,14 @@ Add the adapter crate to your application `Cargo.toml`:
 ```toml
 [dependencies]
 laravel-rust = { version = "0.3", default-features = false }
-laravel-rust-email-validation = { git = "https://github.com/bowerbird-si/laravel-rust-email-validation" }
+laravel-rust-email-validation = "0.1"
 ```
 
 If you only need syntax, spoof, filter, or custom-resolver DNS checks outside a Laravel application, depend on the core crate directly:
 
 ```toml
 [dependencies]
-laravel-rust-email-validation-core = { git = "https://github.com/bowerbird-si/laravel-rust-email-validation" }
+laravel-rust-email-validation-core = "0.1"
 ```
 
 ## Validate directly with the core crate
