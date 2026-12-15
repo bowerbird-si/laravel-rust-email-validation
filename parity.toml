@@ -43,31 +43,49 @@ verified = 2026-12-15
 [[ability]]
 id = "validator.is_valid"
 upstream = "EmailValidator::isValid($email, $emailValidation)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::validator_stateless_and_stateful_calls_keep_correct_diagnostics",
+]
 core = true
 
 [[ability]]
 id = "validator.warnings"
 upstream = "EmailValidator::hasWarnings() / getWarnings()"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::validator_stateless_and_stateful_calls_keep_correct_diagnostics",
+]
 core = true
 
 [[ability]]
 id = "validator.error"
 upstream = "EmailValidator::getError() (InvalidEmail::reason(), code(), description())"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::validator_stateless_and_stateful_calls_keep_correct_diagnostics",
+]
 core = true
 
 [[ability]]
 id = "parser.email_parts"
 upstream = "EmailParser::parse(), getLocalPart(), getDomainPart()"
-status = "planned"
+status = "diverged"
+reason = "The core adds configurable byte and comment-depth limits with typed errors."
+tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::parser_byte_limit_precedes_tokenization",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::comment_nesting_boundaries",
+]
 core = true
 
 [[ability]]
 id = "parser.message_id_parts"
 upstream = "MessageIDParser::parse(), getLeftPart(), getRightPart()"
-status = "planned"
+status = "diverged"
+reason = "The core adds configurable byte and comment-depth limits with typed errors."
+tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::parser_byte_limit_precedes_tokenization",
+]
 core = false
 
 # ---------------------------------------------------------------------------
@@ -77,37 +95,64 @@ core = false
 [[ability]]
 id = "validation.rfc.valid_addresses"
 upstream = "RFCValidation valid dot-atom, quoted, commented, FWS, UTF-8, and literal addresses"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/rfc.json#rfc-valid-utf8-cyrillic",
+  "conformance/cases/rfc.json#rfc-valid-quoted-fws-crlf",
+  "conformance/cases/rfc.json#rfc-valid-comment-local-nested",
+]
 core = true
 
 [[ability]]
 id = "validation.rfc.local_part_errors"
 upstream = "RFCValidation local-part syntax, quoting, comment, escaping, and FWS errors"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/rfc.json#rfc-invalid-unclosed-quote",
+  "conformance/cases/rfc.json#rfc-invalid-atext-after-cfws-local",
+]
 core = true
 
 [[ability]]
 id = "validation.rfc.domain_part_errors"
 upstream = "RFCValidation domain-part syntax, hyphen, label length (ASCII and IDN), and domain length errors"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/rfc.json#rfc-invalid-second-label-63-quirk",
+  "conformance/cases/rfc.json#rfc-invalid-idn-label-too-long",
+  "conformance/cases/rfc.json#rfc-invalid-domain-254",
+]
 core = true
 
 [[ability]]
 id = "validation.rfc.domain_literal"
 upstream = "RFCValidation IPv4/IPv6/generic domain literal errors and warnings"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/rfc.json#rfc-valid-ipv6-literal-ipv4-mapped",
+  "conformance/cases/rfc.json#rfc-invalid-domain-literal-nested-bracket",
+]
 core = true
 
 [[ability]]
 id = "validation.rfc.warnings"
 upstream = "RFCValidation warnings (LocalTooLong, EmailTooLong, TLD, Comment, DeprecatedComment, CFWSNearAt, CFWSWithFWS, QuotedString, QuotedPart)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/rfc.json#rfc-warn-local-65",
+  "conformance/cases/rfc.json#rfc-warn-email-255",
+  "conformance/cases/rfc.json#rfc-valid-comment-local-escaped-space",
+]
 core = true
 
 [[ability]]
 id = "validation.no_rfc_warnings"
 upstream = "NoRFCWarningsValidation rejecting any RFC warning with RFCWarnings (997)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/strict.json#strict-valid-local-64",
+  "conformance/cases/strict.json#strict-reject-quoted-string",
+]
 core = true
 
 # ---------------------------------------------------------------------------
@@ -117,7 +162,11 @@ core = true
 [[ability]]
 id = "validation.message_id"
 upstream = "MessageIDValidation (RFC 5322 msg-id left/right rules and CommentsInIDRight)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/message_id.json#msgid-valid-specials-right",
+  "conformance/cases/message_id.json#msgid-invalid-comment-left",
+]
 core = false
 
 # ---------------------------------------------------------------------------
@@ -127,7 +176,11 @@ core = false
 [[ability]]
 id = "validation.spoof_check"
 upstream = "SpoofCheckValidation (Unicode mixed-script / homograph check returning SpoofEmail)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/spoof.json#spoof-valid-japanese-latin",
+  "conformance/cases/spoof.json#spoof-invalid-cyrillic-latin-homograph-domain",
+]
 core = true
 
 # ---------------------------------------------------------------------------
@@ -137,25 +190,43 @@ core = true
 [[ability]]
 id = "validation.dns.mx_and_fallback"
 upstream = "DNSCheckValidation MX, A, and AAAA lookup, IDN punycode conversion, and parent-domain walk"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/dns.json#dns-valid-idn-punycode",
+  "conformance/cases/dns.json#dns-valid-a-fallback",
+]
 core = true
 
 [[ability]]
 id = "validation.dns.null_mx"
 upstream = "DNSCheckValidation RFC 7505 Null MX rejection (DomainAcceptsNoMail and NoDNSMXRecord)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/dns.json#dns-invalid-null-mx-dot",
+  "conformance/cases/dns.json#dns-invalid-valid-mx-then-null-mx",
+]
 core = true
 
 [[ability]]
 id = "validation.dns.no_records_and_errors"
 upstream = "DNSCheckValidation NoDNSRecord and UnableToGetDNSRecord handling"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/dns.json#dns-invalid-no-records",
+  "conformance/cases/dns.json#dns-invalid-lookup-error",
+]
 core = true
 
 [[ability]]
 id = "validation.dns.reserved_and_local"
 upstream = "DNSCheckValidation local single-label and RFC 2606 / RFC 6762 reserved TLD blocking (LocalOrReservedDomain)"
-status = "planned"
+status = "diverged"
+reason = "DNS policy blocks case and UTS #46 variants of reserved suffixes, validates host syntax before lookups, and provides an explicit reserved-namespace override."
+tests = [
+  "crates/laravel-rust-email-validation-core/tests/security.rs::reserved_dns_is_blocked_before_any_queries",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::explicit_dns_opt_in_allows_reserved_names",
+  "crates/laravel-rust-email-validation-core/tests/security.rs::malformed_dns_names_are_never_queried",
+]
 core = true
 
 # ---------------------------------------------------------------------------
@@ -165,19 +236,28 @@ core = true
 [[ability]]
 id = "validation.multiple.allow_all_errors"
 upstream = "MultipleValidationWithAnd (ALLOW_ALL_ERRORS aggregating MultipleErrors and warnings)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/multiple.json#multi-allow-all-collects-warnings-and-errors",
+]
 core = true
 
 [[ability]]
 id = "validation.multiple.stop_on_error"
 upstream = "MultipleValidationWithAnd (STOP_ON_ERROR short-circuiting on first failure)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/multiple.json#multi-stop-on-error-short-circuits",
+]
 core = true
 
 [[ability]]
 id = "validation.multiple.empty_list"
 upstream = "MultipleValidationWithAnd rejecting an empty validation list (EmptyValidationList)"
-status = "planned"
+status = "covered"
+tests = [
+  "conformance/cases/multiple.json#multi-empty-list-error",
+]
 core = false
 
 # ---------------------------------------------------------------------------

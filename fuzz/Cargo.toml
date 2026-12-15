@@ -1,0 +1,26 @@
+[package]
+name = "laravel-rust-email-validation-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-email-validation-core = { path = "../crates/laravel-rust-email-validation-core" }
+
+[[bin]]
+name = "parse_email"
+path = "fuzz_targets/parse_email.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_limits"
+path = "fuzz_targets/parse_limits.rs"
+test = false
+doc = false
+bench = false
