@@ -250,10 +250,10 @@ impl EmailRule {
     ///
     /// Empty strings pass. Other values must be strings that pass the strategies.
     pub async fn validate_input_value(&self, value: &InputValue) -> bool {
-        match value {
-            InputValue::String(value) => value.is_empty() || self.validate_str(value).await.is_valid(),
-            _ => false,
-        }
+        let Some(value) = value.as_str() else {
+            return false;
+        };
+        value.is_empty() || self.validate_str(value).await.is_valid()
     }
 
     fn with_mode(mut self, mode: EmailMode) -> Self {
@@ -337,11 +337,12 @@ async fn current_service() -> Option<EmailValidationService> {
 
 impl ValidationRule for EmailRule {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        let value = match field.value {
-            None => return Ok(()),
-            Some(InputValue::String(value)) if value.is_empty() => return Ok(()),
-            value => value,
+        let Some(value) = field.value else {
+            return Ok(());
         };
+        if value.as_str().is_some_and(str::is_empty) {
+            return Ok(());
+        }
 
         let service = current_service().await;
         let message = self
@@ -349,7 +350,7 @@ impl ValidationRule for EmailRule {
             .as_deref()
             .or_else(|| service.as_ref().map(|service| service.config().message.as_str()))
             .unwrap_or(DEFAULT_VALIDATION_MESSAGE);
-        let Some(InputValue::String(value)) = value else {
+        let Some(value) = value.as_str() else {
             return Err(field.reject(message));
         };
         let outcome = self
