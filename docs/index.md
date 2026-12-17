@@ -2,7 +2,7 @@
 
 Rust port of [`egulias/email-validator`](https://github.com/egulias/EmailValidator): RFC email address, DNS, and Unicode spoof validation for Laravel for Rust.
 
-The workspace ships a framework-free core crate (`laravel-rust-email-validation-core`) implementing all six upstream validation strategies and a Laravel for Rust 0.3 adapter (`laravel-rust-email-validation`) mapping Laravel's `email:rfc,strict,dns,spoof,filter,filter_unicode` rule, configuration, service provider, and in-memory testing fake.
+The workspace ships a framework-free core crate (`laravel-rust-email-validation-core`) implementing all six upstream validation strategies and a Laravel for Rust 0.4 adapter (`laravel-rust-email-validation`) mapping Laravel's `email:rfc,strict,dns,spoof,filter,filter_unicode` rule, configuration, service provider, and in-memory testing fake.
 
 | If you want to… | Read |
 | --- | --- |

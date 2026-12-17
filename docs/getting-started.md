@@ -5,7 +5,7 @@ Install `laravel-rust-email-validation`, register the service provider, and vali
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024)
-- Laravel for Rust 0.3 when using the adapter crate (the core crate has no framework dependency)
+- Laravel for Rust 0.4 when using the adapter crate (the core crate has no framework dependency)
 
 ## Installation
 
@@ -13,15 +13,15 @@ Add the adapter crate to your application `Cargo.toml`:
 
 ```toml
 [dependencies]
-laravel-rust = { version = "0.3", default-features = false }
-laravel-rust-email-validation = "0.1"
+laravel-rust = { version = "0.4", default-features = false }
+laravel-rust-email-validation = "0.2"
 ```
 
 If you only need syntax, spoof, filter, or custom-resolver DNS checks outside a Laravel application, depend on the core crate directly:
 
 ```toml
 [dependencies]
-laravel-rust-email-validation-core = "0.1"
+laravel-rust-email-validation-core = "0.2"
 ```
 
 ## Validate directly with the core crate
