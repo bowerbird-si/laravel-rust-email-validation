@@ -19,8 +19,8 @@ default = ["dns-hickory"]
 dns-hickory = ["laravel-rust-email-validation-core/dns-hickory"]
 
 [dependencies]
-laravel-rust = { version = "0.4", default-features = false }
-laravel-rust-email-validation-core = { version = "0.2.0", path = "../laravel-rust-email-validation-core" }
+laravel-rust = { version = "0.5", default-features = false }
+laravel-rust-email-validation-core = { version = "0.3.0", path = "../laravel-rust-email-validation-core" }
 thiserror.workspace = true
 tracing = "0.1"
 

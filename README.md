@@ -1,7 +1,7 @@
 # laravel-rust-email-validation
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-email-validation/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-email-validation/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-email-validation?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-email-validation) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-email-validation?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-email-validation) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20253%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-email-validation/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-email-validation/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-email-validation?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-email-validation) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-email-validation?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-email-validation) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20253%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`egulias/email-validator`](https://github.com/egulias/EmailValidator): RFC email address, DNS, and Unicode spoof validation for Laravel for Rust.
@@ -13,8 +13,8 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-laravel-rust = { version = "0.4", default-features = false }
-laravel-rust-email-validation = "0.2"
+laravel-rust = { version = "0.5", default-features = false }
+laravel-rust-email-validation = "0.3"
 ```
 
 ```rust
@@ -124,7 +124,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-email-validation/bl
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-email-validation` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-email-validation` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 | `laravel-rust-email-validation-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 

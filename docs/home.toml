@@ -1,6 +1,6 @@
 tagline = "Rust port of egulias/email-validator: RFC email, DNS, and Unicode spoof validation for Laravel for Rust."
-lead = "Validates email addresses with RFC 5321/5322/6531 syntax parsing, strict no-warnings checks, Message-ID parsing, UTS #39 Unicode spoof detection, PHP-compatible filter checks, and trait-based DNS MX/A/AAAA validation. Ships a framework-free core crate, a Laravel for Rust 0.4 rule adapter, and an offline testing fake verified against 253 PHP 8.5 fixtures."
-install = "cargo add laravel-rust-email-validation@0.1"
+lead = "Validates email addresses with RFC 5321/5322/6531 syntax parsing, strict no-warnings checks, Message-ID parsing, UTS #39 Unicode spoof detection, PHP-compatible filter checks, and trait-based DNS MX/A/AAAA validation. Ships a framework-free core crate, a Laravel for Rust 0.5 rule adapter, and an offline testing fake verified against 253 PHP 8.5 fixtures."
+install = "cargo add laravel-rust-email-validation@0.3"
 
 [[feature]]
 title = "Bounded linear-time parser"
