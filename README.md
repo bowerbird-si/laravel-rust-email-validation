@@ -13,8 +13,8 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-laravel-rust = { version = "0.5", default-features = false }
-laravel-rust-email-validation = "0.3"
+laravel-rust = { version = "0.7", default-features = false }
+laravel-rust-email-validation = "0.4"
 ```
 
 ```rust
@@ -124,7 +124,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-email-validation/bl
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-email-validation` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-email-validation` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 | `laravel-rust-email-validation-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
